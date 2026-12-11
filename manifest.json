@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Ahonoora 香港赛马会译名与显示优化",
+  "version": "1.2.32",
+  "description": "全站（含主页、赛果详情页、历代胜马页、马匹战绩页）将国内外赛事与片假名赛马场替换为香港赛马会官方译名（无译名则回退英文，原汉字保留），战绩页季军浅铜色高亮，并统一日期与人名单行排版。",
+  "content_scripts": [
+    {
+      "matches": [
+        "*://ahonoora.com/*",
+        "*://*.ahonoora.com/*"
+      ],
+      "js": [
+        "hkjc_data.js",
+        "content.js"
+      ],
+      "run_at": "document_end",
+      "all_frames": true
+    }
+  ]
+}
