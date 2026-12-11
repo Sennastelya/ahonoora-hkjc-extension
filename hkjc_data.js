@@ -2535,7 +2535,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'ザビールマイル': '沙鏢一哩賽',
     // UK/IRE/FR G2/G3 HKJC translations verified via HKJC & zh.wikipedia.org
     'モーリスドニュイユ賞': '尼雅大賽',
-    'エクリプス賞': '日蝕錦標',
     'ジェベル賞': '高山錦標',
     'パレロワイヤル賞': '皇家宮殿錦標',
     'シェーヌ賞': '橡樹錦標',

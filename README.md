@@ -18,6 +18,13 @@ Chrome 扩展（Manifest V3）。将**优骏达的蹄迹（ahonoora.com）**全�
 
 ## 文件结构
 
-- `manifest.json`：扩展配置清单（当前版本 `v1.2.32`，仅作用于 `*://ahonoora.com/*` 与 `*://*.ahonoora.com/*`）
+- `manifest.json`：扩展配置清单（当前版本 `v1.0.0.1`，仅作用于 `*://ahonoora.com/*` 与 `*://*.ahonoora.com/*`）
 - `hkjc_data.js`：赛事与马场官方译名及英文兜底对照表
 - `content.js`：页面文本替换与战绩表格排版脚本
+- `updater.js`：每 24 小时自动检查 GitHub Releases 最新版本并在页面右下角提示更新
+- `icons/`：扩展图标（提取自 `ahonoora.com` 网站图标）
+
+## Contributors
+
+- **Sennastelya** — 项目发起、译名校对与测试
+- **Gemini** — 扩展开发、译名整理与维护
