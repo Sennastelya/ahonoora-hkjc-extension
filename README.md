@@ -1,6 +1,6 @@
 # Ahonoora 译名与显示优化
 
-Chrome 扩展（Manifest V3）。将**优骏达的蹄迹（ahonoora.com）**全站赛事名（基本涵盖 90% 的分级赛）替换为 **HKJC 官方译名**（部分未收录的改用民间译名或英语原文），并稍微优化页面排版。（注：本插件不改写赛果数据等本身内容，一切错误请ask原作者）
+Chrome 扩展。将**优骏达的蹄迹（ahonoora.com）**全站赛事名（基本涵盖 90% 的分级赛）替换为 **HKJC 官方译名**（部分未收录的改用民间译名或英语原文），并稍微优化页面排版。（注：本插件不改写赛果数据等本身内容，一切错误请ask原作者）
 
 ## 主要功能
 
@@ -11,7 +11,4 @@ Chrome 扩展（Manifest V3）。将**优骏达的蹄迹（ahonoora.com）**全�
 
 ## 安装方法（Chrome / Edge 等 Chromium 浏览器）
 
-1. 点击本页面右上角绿色 **Code** 按钮 → **Download ZIP**，下载并解压到本地文件夹（或使用 `git clone` 克隆仓库）。
-2. 在浏览器地址栏打开 `chrome://extensions/`（Edge 为 `edge://extensions/`）。
-3. 打开右上角的 **开发者模式（Developer mode）**。
-4. 点击左上角 **加载已解压的扩展程序（Load unpacked）**，选择解压后的扩展文件夹（包含 `manifest.json` 的目录）即可生效。
+Chromium浏览器怎么安装扩展，就怎么安装
