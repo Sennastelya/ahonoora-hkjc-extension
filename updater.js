@@ -116,7 +116,6 @@
         showUpdateBanner(currentVersion, latestTag, releaseUrl);
       }
     } catch {
-      // 忽略网络或限流错误
     }
   }
 

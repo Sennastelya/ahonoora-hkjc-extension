@@ -1,8 +1,4 @@
-// 香港赛马会（HKJC）官方译名对照表 + 英文兜底对照表
-// 覆盖日本、英国、法国、爱尔兰、德国、意大利、北美、澳新、中东、东亚/东南亚、南美与南非主要赛马场及分级赛（含大量 G2/G3/Listed）
-
 window.AHONOORA_HKJC_DATA = (function () {
-  // 日本国内赛马场（用于区分日本国内无译名小比赛，避免误转英文）
   const JP_COURSES = [
     '札幌', '函館', '福島', '新潟', '東京', '中山', '中京', '京都', '阪神', '小倉',
     '大井', '川崎', '船橋', '浦和', '門別', '盛岡', '水沢', '金沢', '笠松', '名古屋',
@@ -10,9 +6,7 @@ window.AHONOORA_HKJC_DATA = (function () {
     '宇都宮', '高崎', '足利', '上山', '三条'
   ];
 
-  // 片假名赛马场 -> 香港赛马会官方译名（原为汉字的赛马场如 東京、中山、沙田 等不替换）
   const HKJC_COURSE_MAP = {
-    // 英国
     'アスコット': '雅士谷',
     'エプソム': '葉森',
     'エプソムダウンズ': '葉森',
@@ -59,7 +53,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'カーライル': '卡萊爾',
     'キャタリック': '卡特里克',
 
-    // 爱尔兰
     'カラ': '卻拉',
     'レパーズタウン': '李奧柏',
     'ネース': '奈斯',
@@ -82,7 +75,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'スライゴ': '斯萊戈',
     'フェニックスパーク': '鳳凰園',
 
-    // 法国
     'パリロンシャン': '巴黎隆尚',
     'ロンシャン': '隆尚',
     'シャンティイ': '尚蒂伊',
@@ -109,7 +101,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'アンジェ': '昂熱',
     'クラオン': '克拉翁',
 
-    // 德国・意大利・欧洲其他
     'ハンブルク': '漢堡',
     'ミュンヘン': '慕尼黑',
     'ホッペガルテン': '霍珀加滕',
@@ -135,7 +126,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'サンモリッツ': '聖莫里茨',
     'ヴェリエフェンディ': '維利芬迪',
 
-    // 北美（美国・加拿大）
     'チャーチルダウンズ': '邱吉爾園',
     'ベルモントパーク': '貝蒙園',
     'ベルモント': '貝蒙園',
@@ -174,7 +164,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'ホースシューインディアナ': '印第安納',
     'インディアナグランデ': '印第安納',
 
-    // 澳洲・新西兰
     'フレミントン': '費明頓',
     '豪アスコット': '雅士谷',
     'コーフィールド': '考菲爾德',
@@ -210,7 +199,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'オタキ': '奧塔基',
     'マタマタ': '馬塔馬塔',
 
-    // 中东
     'メイダン': '美丹',
     'ナドアルシバ': '詩柏',
     'ジェベルアリ': '傑貝阿里',
@@ -222,7 +210,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'アルウクダ': '烏克達',
     'サキール': '薩基爾',
 
-    // 东亚・东南亚（片假名写法）
     'シャティン': '沙田',
     'ハッピーバレー': '跑馬地',
     'クランジ': '克蘭芝',
@@ -232,7 +219,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'タイパ': '氹仔',
     'セランゴール': '雪蘭莪',
 
-    // 南美・南非
     'サンイシドロ': '聖伊西德羅',
     'パレルモ': '巴勒莫',
     'ラプラタ': '拉普拉塔',
@@ -246,7 +232,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'スコッツヴィル': '斯高維爾',
     'ヴァール': '瓦爾',
     'フェアヴュー': '美景',
-    // Added in 1.2.19 (verified HKJC AU/NZ/UK/IRE courses)
     'エラズリー': '愛沙妮',
     'ウォリックファーム': '和域園',
     '豪サンダウン': '沙丘園',
@@ -259,10 +244,8 @@ window.AHONOORA_HKJC_DATA = (function () {
     'パララット': '巴拉烈',
     'ソールスベリー': '梭士百利',
     'カラー': '卻拉',
-    // v1.2.20 HKJC verified courses
     '豪ニューカッスル': '紐卡素',
     'サリスバリー': '梭士百利',
-    // === 1970-1980 全覆盖补全 (v1.2.21) ===
     'エアー': '艾亞',
     'ミラノ': '米蘭',
     'ウェイヴァリー': '韋弗利',
@@ -270,7 +253,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'ランドウイック': '蘭域',
     'ベルモントパ―ク': '貝蒙園',
     'ネーヴァン': '納雲',
-    // v1.2.23 2000-2010 HKJC verified courses
     "フォンテンブロー": "楓丹白露",
     "ダーバンヴィル": "迪班維爾",
     "ニューキャッスル": "紐卡素",
@@ -284,13 +266,11 @@ window.AHONOORA_HKJC_DATA = (function () {
     "マッスルバラ": "麥錫堡",
     "カテリック": "卡特里克",
     "キャテリック": "卡特里克",
-  // v1.2.25 2011-present HKJC verified courses
   "サヒール": "巴林馬術會",
   "インディアナポリス": "印第安納園",
   "ビバリー": "貝弗利",
   "ハミルトンパーク": "咸美頓",
   "ニュベリー": "紐百利",
-  // v1.2.27 1981-1999 HKJC verified courses
   "チャーチルダンズ": "邱吉爾園",
   "チャーチウルダウンズ": "邱吉爾園",
   "アーリントパーク": "雅靈頓",
@@ -314,7 +294,6 @@ window.AHONOORA_HKJC_DATA = (function () {
   "ベルモントS": "貝蒙園",
   "ドントムルト": "多蒙特",
   "リヨン": "里昂帕里",
-    // v1.2.29 1764-1969 HKJC verified courses
     "リカートン": "里卡頓",
     "リカルトンパーク": "里卡頓",
     "ローマ": "羅馬",
@@ -323,7 +302,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     "コンピージュ": "高濱",
   };
 
-  // 无 HKJC 常用中文译名时的片假名马场英文兜底表
   const FALLBACK_EN_COURSE_MAP = {
     'チャールズタウン': 'Charles Town',
     'マウンテニア': 'Mountaineer',
@@ -351,7 +329,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'バルパライソ': 'Valparaiso',
     'モンテリコ': 'Monterrico',
     'マローニャス': 'Maronas',
-    // Added in 1.2.19 (regional AU/NZ/FR/IRE courses)
     'プケクラ': 'Pukekura',
     'アヴォンデール': 'Avondale',
     'アヴォウンデール': 'Avondale',
@@ -395,7 +372,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     '豪チェルトナム': 'Cheltenham',
     'ラテストドビュシュ': 'La Teste de Buch',
     'ルリオンダンジェ': 'Le Lion-d\'Angers',
-    // v1.2.20 20th-century & regional fallback courses
     'ワシントンパーク': 'Washington Park',
     'アトランティックシティ': 'Atlantic City',
     'ルイジアナダウンズ': 'Louisiana Downs',
@@ -406,7 +382,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'バリンローズ': 'Ballinrobe',
     'プレザントン': 'Pleasanton',
     'エヴルー': 'Evreux',
-    // === 1970-1980 全覆盖补全 (v1.2.21) ===
     'キーストーン': 'Keystone',
     'アミアン': 'Amiens',
     'フェアグランズ': 'Fair Grounds',
@@ -463,7 +438,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'センテニアル': 'Centennial',
     'アルバカーキ': 'Albuquerque',
     'フォークストン': 'Folkestone',
-    // v1.2.23 2000-2010 regional courses
     "ターフウェーパーク": "Turfway Park",
     "フージャーパーク": "Hoosier Park",
     "フージアパーク": "Hoosier Park",
@@ -551,7 +525,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     "南アニューマーケット": "Newmarket (SAF)",
     "オカラTC": "Ocala Training Center",
     "オカラTRセンター": "Ocala Training Center",
-  // v1.2.25 2011-present fallback courses
   "ラスアメリカス": "Las Américas",
   "ピャチゴルスク": "Pyatigorsk",
   "ガルフストリーム西": "Gulfstream Park West",
@@ -583,7 +556,6 @@ window.AHONOORA_HKJC_DATA = (function () {
   "ラクロワゼラロシュ": "Croisé-Laroche",
   "タウヘレニカウ": "Tauherenikau",
   "ワイプクラウ": "Waipukurau",
-  // v1.2.27 1981-1999 fallback courses
   "オークバンク": "Oakbank",
   "アンカラ75イル": "Ankara 75. Yıl",
   "ボローデール": "Borrowdale",
@@ -654,7 +626,6 @@ window.AHONOORA_HKJC_DATA = (function () {
   "リンカンシャー": "Lincolnshire",
   "サクラメント": "Sacramento",
   "チャールスタウン": "Charles Town",
-    // v1.2.29 1764-1969 fallback courses
     "ジャマイカ": "Jamaica",
     "ハヴァードグラース": "Havre de Grace",
     "シープスヘッドベイ": "Sheepshead Bay",
@@ -742,9 +713,7 @@ window.AHONOORA_HKJC_DATA = (function () {
     "ニューカッスル&ゴスフォースパーク": "Newcastle & Gosforth Park",
   };
 
-  // 英文/原名（归一化小写、去标点后匹配）-> 香港赛马会官方译名
   const HKJC_RACE_BY_EN = {
-    // ===== 英国 G1 =====
     'grand national handicap chase': '英國障礙大賽',
     'grand national': '英國障礙大賽',
     'two thousand guineas stakes': '英國二千堅尼',
@@ -799,7 +768,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'racing post trophy': '馬報錦標',
     'racing post trophy stakes': '馬報錦標',
 
-    // ===== 英国 G2 / G3 / Listed =====
     'brigadier gerrard stakes': '格烈准將錦標',
     'brigadier gerrard': '格烈准將錦標',
     'dante stakes': '東帝錦標',
@@ -943,7 +911,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'doncaster mile stakes': '唐加士達一哩錦標',
     'wentworth stakes': '溫特沃斯錦標',
 
-    // ===== 法国 G1 =====
     'prix ganay': '根利錦標',
     'prix saint alary': '聖安利爾大賽',
     'poule d essai des pouliches': '法國一千堅尼',
@@ -979,7 +946,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'criterium de saint claud': '聖格盧準則大賽',
     'criterium international': '準則國際大賽',
 
-    // ===== 法国 G2 / G3 / Listed =====
     'prix du prince d orange': '奧蘭治太子錦標',
     'prince d orange': '奧蘭治太子錦標',
     'prix nureyev': '雷里耶夫錦標',
@@ -1051,7 +1017,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'prix joubert': '紹博錦標',
     'la coupe': '盃賽',
 
-    // ===== 爱尔兰 G1 / G2 / G3 =====
     'irish two thousand guineas': '愛爾蘭二千堅尼',
     'irish 2000 guineas': '愛爾蘭二千堅尼',
     'tattersalls gold cup': '達德素金盃',
@@ -1094,7 +1059,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'king george v cup': '英皇佐治五世盃',
     'phoenix sprint stakes': '鳳凰短途錦標',
 
-    // ===== 德国・意大利 =====
     'deutsches derby': '德國打吡',
     'grosser dallmayr preis': '巴伐利亞大賽',
     'grosser preis von berlin': '柏林大賽',
@@ -1116,7 +1080,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'premio roma': '羅馬大賽',
     'premio presidente della repubblica': '意大利共和國總統大賽',
 
-    // ===== 北美 =====
     'pegasus world cup turf': '飛馬世界盃草地邀請錦標',
     'pegasus world cup': '飛馬世界盃邀請錦標',
     'frank e kilroe mile stakes': '法蘭基諾一哩錦標',
@@ -1233,7 +1196,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'randwick guineas': '蘭域堅尼',
     'todman stakes': '都文錦標',
 
-    // ===== 澳洲 =====
     'lightning stakes': '閃電錦標',
     'futurity stakes': '未來錦標',
     'the all star mile': '全明星一哩賽',
@@ -1292,7 +1254,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'gilgai stakes': '吉爾蓋錦標',
     'bart cummings': '甘明斯錦標',
 
-    // ===== 中东 =====
     'jebel hatta': '傑貝哈特錦標',
     'al maktoum challenge': '麥通挑戰賽',
     'h h the amir trophy': '酋長錦標',
@@ -1334,7 +1295,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'al shindagha sprint': '新達加短途錦標',
     'dubawi stakes': '杜拜威錦標',
 
-    // ===== 中国香港・韩国・新加坡・南美 =====
     'stewards cup': '董事盃',
     'centenary sprint cup': '百週年紀念短途盃',
     'hong kong gold cup': '香港金盃',
@@ -1372,7 +1332,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'singapore airlines international cup': '新加坡航空國際盃',
     'gran premio internacional carlos pellegrini': '卡洛貝格大賽',
 
-    // ===== 补充欧/澳/中东 HKJC 官方译名 =====
     'vincent o brien national stakes': '國家錦標',
     'golden fleece stakes': '金鳳凰錦標',
     'golden fleece': '金鳳凰錦標',
@@ -1389,7 +1348,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'windsor castle stakes': '溫莎堡錦標',
     'ascot stakes': '雅士谷錦標',
 
-    // ===== 日本 JRA GI / GII / GIII 英文原名 -> HKJC 官方译名 =====
     'february stakes': '二月錦標',
     'takamatsunomiya kinen': '高松宮紀念賽',
     'osaka hai': '大阪盃',
@@ -1467,12 +1425,10 @@ window.AHONOORA_HKJC_DATA = (function () {
     'mile championship nambu hai': '一哩冠軍南部盃',
     'jbc classic': '日本育馬場盃經典賽',
     'jbc sprint': '日本育馬場盃短途賽',
-    // Round 19 verified HKJC translations (EN)
     'blue diamond prelude': '藍鑽石錦標預賽',
     'mcneil stakes': '麥尼爾錦標',
     'c s hayes stakes': '哥連希斯錦標',
     'cs hayes stakes': '哥連希斯錦標',
-    // Historical predecessor race names (HKIR, The BMW)
     'hong kong international cup': '香港國際盃',
     'hong kong invitation cup': '香港邀請盃',
     'hong kong international bowl': '香港國際碗',
@@ -1480,7 +1436,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'hong kong international vase': '香港國際瓶',
     'the bmw': '寶馬錦標',
     'the bmw stakes': '寶馬錦標',
-    // UK/IRE/FR G2/G3 HKJC translations verified via HKJC & zh.wikipedia.org
     'prix maurice de nieuil': '尼雅大賽',
     'prix eclipse': '日蝕錦標',
     'prix djebel': '高山錦標',
@@ -1537,7 +1492,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'minstrel stakes': '詩人錦標',
     'princess margaret stakes': '瑪嘉烈公主錦標',
     'snow fairy stakes': '飛雪仙蹤錦標',
-    // Added in 1.2.19 (verified HKJC HK/AU/UK races)
     'apollo stakes': '太陽神錦標',
     'doomben 10000': '東奔一萬錦標',
     'stradbroke handicap': '史德布克讓賽',
@@ -1575,7 +1529,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'chairman s prize': '主席獎',
     'buckhounds stakes': '獵犬錦標',
     'godolphin stakes': '高多芬錦標',
-    // v1.2.20 20th-century, active & NZ HKJC verified races
     'christophe clement turf stakes': '蓋理文草地錦標',
     'goodwood stakes': '古活錦標',
     'american oaks': '美國橡樹大賽',
@@ -1594,7 +1547,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'arlington stakes': '雅靈頓錦標',
     'yellow ribbon handicap': '黃帶讓賽',
     'yellow ribbon stakes': '黃帶讓賽',
-    // === 1970-1980 全覆盖补全 (v1.2.21) ===
     'auckland cup': '奧克蘭盃',
     'avondale cup': '雅旺第盃',
     'wellington cup': '威靈頓盃',
@@ -1607,7 +1559,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'prix de seine et oise': '瓦茲省塞納河錦標',
     'victoria cup': '維多利亞盃',
     'shinzan kinen': '新山紀念賽',
-    // v1.2.23 2000-2010 HKJC verified races (EN)
     "durban july": "德班七月讓賽",
     "cape fillies guineas": "開普雌馬堅尼",
     "paddock stakes": "沙圈錦標",
@@ -1626,7 +1577,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     "geelong cup": "智朗盃",
     "tercentenary stakes": "三百週年錦標",
     "doncaster prelude": "唐加士打預賽",
-  // v1.2.25 2011-present HKJC verified races (EN)
   "dubai millennium stakes": "杜拜千禧錦標",
   "secretariat stakes": "秘書處錦標",
   "amir trophy": "酋長錦標",
@@ -1637,11 +1587,8 @@ window.AHONOORA_HKJC_DATA = (function () {
   "vertem futurity trophy": "未來錦標",
   "eatontown stakes": "伊頓城錦標",
   "iowa derby": "愛荷華打吡",
-  // v1.2.26
   "diamond stakes": "鑽石錦標",
-  // v1.2.27 1981-1999 HKJC verified races (EN)
   "ajc metropolitan handicap": "大都會錦標",
-    // v1.2.29 1764-1969 HKJC verified races (EN)
     "belmont gold cup": "貝蒙金盃",
     "victoria cup handicap": "維多利亞盃",
     "galtres stakes": "紀塞斯錦標",
@@ -1655,7 +1602,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     "brisbane cup": "布里斯本盃",
     "linlithgow stakes": "林里斯高錦標",
     "irish cambridgeshire": "愛爾蘭劍橋郡讓賽",
-    // v1.2.30 user-specified JRA overrides (EN)
     "saudi arabia royal cup": "沙特阿拉伯皇家盃",
     "fantasy stakes": "幻想錦標",
     "artemis stakes": "阿貳忒彌斯錦標",
@@ -1665,7 +1611,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     "radio nikkei sho": "日經電台賞",
     "ibis summer dash": "朱鷺夏季短途錦標",
     "sports nippon sho stayers stakes": "長途馬錦標",
-    // v1.2.32 user-specified overrides (EN)
     "cigar mile handicap": "雪茄一哩讓賽",
     "mr prospector stakes": "淘金者錦標",
     "mr prospector handicap": "淘金者錦標",
@@ -1675,7 +1620,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     "blame stakes": "問責錦標",
     "flower cup": "百花盃",
     "nakayama grand jump": "中山GJ",
-    // v1.0.0.2 audit: short EN aliases & HKJC-verified G1/G2/G3 additions
     "2000 guineas": "英國二千堅尼",
     "1000 guineas": "英國一千堅尼",
     "golden slipper": "金拖鞋大賽",
@@ -1706,7 +1650,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     "queensland oaks": "昆士蘭橡樹大賽",
     "mooresbridge stakes": "莫爾斯橋錦標",
     "gallinule stakes": "加連奴錦標",
-    // Trial stakes completeness & South African G1 additions
     "derby trial stakes": "打吡預賽錦標",
     "derby trial": "打吡預賽錦標",
     "derrinstown stud derby trial stakes": "打吡預賽錦標",
@@ -1720,7 +1663,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     "cape town met": "大都會錦標",
     "j b met": "大都會錦標",
     "j and b met": "大都會錦標",
-    // User-approved horse-named graded/listed races (EN)
     "prix urban sea": "海都市錦標",
     "prix miesque": "美艷時刻錦標",
     "prix moonlight cloud": "月影雲霞錦標",
@@ -1763,9 +1705,7 @@ window.AHONOORA_HKJC_DATA = (function () {
     "might and power stakes": "神威錦標",
   };
 
-  // 日文赛事名（含日本国内 JRA/NAR 重赏 + 海外常见赛事/G2/G3）-> 香港赛马会官方译名
   const HKJC_RACE_BY_JP = {
-    // ===== 日本 JRA GI =====
     'フェブラリーS': '二月錦標',
     'フェブラリーH': '二月錦標',
     'フェブラリーステークス': '二月錦標',
@@ -1809,7 +1749,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'ホープフルS': '希望錦標',
     'ホープフルステークス': '希望錦標',
 
-    // ===== 日本 NAR JpnI / 主要地方重赏 =====
     '川崎記念': '川崎紀念賽',
     '羽田盃': '羽田盃',
     'かしわ記念': '柏市紀念賽',
@@ -1843,7 +1782,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     '雲取賞': '雲取賞',
     '京浜盃': '京濱盃',
 
-    // ===== 日本 JRA 主要 GII / GIII（仅保留 HKJC 官方中文译名） =====
     '中山金杯': '中山金盃',
     '京都金杯': '京都金盃',
     '日経新春杯': '日經新春盃',
@@ -1992,7 +1930,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     '洛陽S': '洛陽錦標',
     '新潟牝馬S': '新潟牝馬錦標',
 
-    // ===== 欧洲 G2/G3/Listed 常见日文写法 =====
     'ブリガディアジェラードS': '格烈准將錦標',
     'プランスドランジュ賞': '奧蘭治太子錦標',
     'ヌレイエフ賞': '雷里耶夫錦標',
@@ -2043,7 +1980,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'コリーダ賞': '鬥牛錦標',
     'マルレ賞': '馬拉威特大賽',
 
-    // ===== 香港・中东・北美・澳洲常见缩写 =====
     '香港マイル': '香港一哩錦標',
     '香港カップ': '香港盃',
     '香港C': '香港盃',
@@ -2126,7 +2062,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'コックスプレート': '覺士盾',
     'ジ・エベレスト': '珠穆朗瑪峰錦標',
 
-    // ===== 主页/详情页常见日文缩写与海外 G1 补全 =====
     'Cペレグリーニ大賞': '卡洛貝格大賽',
     'カルロスペレグリーニ大賞': '卡洛貝格大賽',
     '阪神ジュベナイルF': '阪神兩歲牝馬錦標',
@@ -2227,13 +2162,11 @@ window.AHONOORA_HKJC_DATA = (function () {
     'ダルマイヤー大賞': '巴伐利亞大賽',
     '伊ダービー': '意大利打吡',
 
-    // ===== 日本 GI 带括号别称补全 =====
     '優駿牝馬（オークス）': '日本橡樹大賽',
     '優駿牝馬(オークス)': '日本橡樹大賽',
     '東京優駿（日本ダービー）': '日本打吡大賽',
     '東京優駿(日本ダービー)': '日本打吡大賽',
 
-    // ===== 澳洲主要分级赛日文写法补全 =====
     'ターンブルS': '東寶錦標',
     'ターンブルステークス': '東寶錦標',
     'マカイビーディーヴァS': '戴花錦標',
@@ -2307,7 +2240,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'クールモアスタッドS': '雅閣圍錦標',
     'カービンクラブS': '卡賓會錦標',
 
-    // ===== 育马者杯/北美常见缩写补全 =====
     'BCジュベナイルFターフ': '育馬者盃兩歲雌馬草地大賽',
     'BCジュベナイルTスプリント': '育馬者盃兩歲馬草地短途錦標',
     'クイーンエリザベス2世チャレンジC': '女皇伊利沙伯二世挑戰盃',
@@ -2316,7 +2248,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'アブダビゴールドC': '阿布達比金盃',
     'アブダビゴールドカップ': '阿布達比金盃',
 
-    // ===== 欧洲（英/爱/法）分级赛日文写法大幅补全 =====
     'ヴィンセントオブライエンナショナルS': '國家錦標',
     'ナショナルS': '國家錦標',
     'ゴールデンフリースS': '金鳳凰錦標',
@@ -2505,7 +2436,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'アガカーン4世賞': '伊斯巴翰錦標',
     'アガカーンⅣ世賞': '伊斯巴翰錦標',
 
-    // ===== 北美（美国/加拿大）主要 G1/G2/G3 日文写法全面补全 =====
     'ペガサスワールドC': '飛馬世界盃邀請錦標',
     'ペガサスワールドCターフ': '飛馬世界盃草地邀請錦標',
     'サンタアニタH': '聖雅尼塔讓賽',
@@ -2607,13 +2537,11 @@ window.AHONOORA_HKJC_DATA = (function () {
     'シルバースリッパーS': '銀拖鞋大賽',
     'ランドウィックギニー': '蘭域堅尼',
     'トッドマンS': '都文錦標',
-    // Round 19 verified HKJC translations (JP)
     'サールパートクラークS': '羅柏奇勒爵士錦標',
     'トドマンS': '都文錦標',
     'ブルーダイヤモンドプレリュード': '藍鑽石錦標預賽',
     'マクニールS': '麥尼爾錦標',
     'CSヘイズS': '哥連希斯錦標',
-    // Historical predecessor race names (HKIR, Zabeel Mile)
     '香港国際カップ': '香港國際盃',
     '香港国際C': '香港國際盃',
     '香港招待カップ': '香港邀請盃',
@@ -2624,7 +2552,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     '香港招待ボウル': '香港邀請碗',
     '香港インビテーションボウル': '香港邀請碗',
     'ザビールマイル': '沙鏢一哩賽',
-    // UK/IRE/FR G2/G3 HKJC translations verified via HKJC & zh.wikipedia.org
     'モーリスドニュイユ賞': '尼雅大賽',
     'ジェベル賞': '高山錦標',
     'パレロワイヤル賞': '皇家宮殿錦標',
@@ -2692,7 +2619,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     '伊オークス': '意大利橡樹大賽',
     'ミンストレルS': '詩人錦標',
     'スノーフェアリーS': '飛雪仙蹤錦標',
-    // Added in 1.2.19 (verified HKJC HK/AU/UK/IRE/FR/UAE variants)
     'チャンピオンズ&チャターC': '冠軍暨遮打盃',
     'チャンピオンズ＆チャターＣ': '冠軍暨遮打盃',
     '沙田ヴァーズ': '沙田銀瓶',
@@ -2766,7 +2692,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'AJCクイーンエリザベスS': '女皇伊利沙伯錦標',
     'VATCフューチュリティS': '未來錦標',
     'MRC1000ギニー': '一千堅尼',
-    // Added in 1.2.19b (verified HKJC UK/IRE/FR/AU/UAE variants)
     'ブルーダイアモンドS': '藍鑽石錦標',
     'ブルーダイアモンドプレリュード': '藍鑽石錦標預賽',
     'プルーダイヤモンドプレリュード': '藍鑽石錦標預賽',
@@ -2789,7 +2714,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'ペレアス賞': '巴妮絲大賽',
     '欧州牧畜基金クリテリウム': '歐洲育馬基金準則錦標',
     'ドバイデューティーフリーCS': '英國杜拜免稅店盃',
-    // v1.2.20 20th-century, active & NZ HKJC verified JP races
     'クリストフクレメントターフＳ': '蓋理文草地錦標',
     'クリストフクレメントターフステークス': '蓋理文草地錦標',
     'ＷＲターフクラシックＳ': '活福草地經典錦標',
@@ -2819,7 +2743,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'アーリントンＳ': '雅靈頓錦標',
     'イエローリボンＨ': '黃帶讓賽',
     'イエローリボンＳ': '黃帶讓賽',
-    // === 1970-1980 全覆盖补全 (v1.2.21) ===
     'ベンソン＆ヘッジスゴールドＣ': '金邊臣金盃',
     'ベンソン＆ヘッジス金杯': '金邊臣金盃',
     'ウジェーヌアダン賞': '尤金亞當錦標',
@@ -2862,7 +2785,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'プリティポリーＳ': '美寶莉錦標',
     'ヴィコンテッスヴィジエ賞': '韋傑亞女子爵錦標',
     'シンザン記念': '新山紀念賽',
-    // v1.2.23 2000-2010 HKJC verified races (JP)
     "ジャパンＣダート": "日本盃泥地大賽",
     "サウジアラビアＲＣ富士Ｓ": "富士錦標",
     "シンガポール航空国際Ｃ": "新加坡航空國際盃",
@@ -2955,7 +2877,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     "デュークオブエディンバラＨ": "愛丁堡公爵錦標",
     "クィーンズシルバージュビリーＣ": "女皇銀禧紀念盃",
     "ターフクラシック招待Ｓ": "祖夏殊草地經典賽",
-  // v1.2.25 2011-present HKJC verified races (JP)
   "ドバイミレニアムS": "杜拜千禧錦標",
   "ドバイミレニアムＳ": "杜拜千禧錦標",
   "セクレタリアトS": "秘書處錦標",
@@ -2990,10 +2911,8 @@ window.AHONOORA_HKJC_DATA = (function () {
   "テーセンテナリーＳ": "三百週年錦標",
   "フレッドベストクラシック": "貝費迪經典賽",
   "サンバサウジダービー": "沙特打吡",
-  // v1.2.26
   "ダイアモンドＳ": "鑽石錦標",
   "ダイアモンドS": "鑽石錦標",
-  // v1.2.27 1981-1999 HKJC verified races (JP)
   "ウッドメモリアル招待Ｓ": "活特紀念錦標",
   "ターフクラシック": "祖夏殊草地經典賽",
   "ＥＴマンハッタンＳ": "曼克頓錦標",
@@ -3018,7 +2937,6 @@ window.AHONOORA_HKJC_DATA = (function () {
   "センテナリーヴァーズＨ": "百週年紀念銀瓶",
   "チャイニーズクラブチャンジＣ": "華商會挑戰盃",
   "ボーヒニアススプリントＴ": "洋紫荊短途錦標",
-    // v1.2.29 1764-1969 HKJC verified races (JP)
     "サンケイ大阪盃": "產經大阪盃",
     "ウッドウォードＳ": "活華錦標",
     "グランドナショナル": "英國障礙大賽",
@@ -3045,7 +2963,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     "ローベルパパン賞": "畢羅拔大賽",
     "ヴォルティジュールＳ": "獲狄嘉錦標",
     "愛ケンブリッジシャーＳ": "愛爾蘭劍橋郡讓賽",
-    // v1.2.30 user-specified JRA overrides (JP)
     "サウジアラビアRC": "沙特阿拉伯皇家盃",
     "サウジアラビアロイヤルC": "沙特阿拉伯皇家盃",
     "サウジアラビアロイヤルカップ": "沙特阿拉伯皇家盃",
@@ -3063,7 +2980,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     "ラジオ日経賞": "日經電台賞",
     "アイビスサマーダッシュ": "朱鷺夏季短途錦標",
     "アイビスSD": "朱鷺夏季短途錦標",
-    // v1.2.32 user-specified overrides (JP)
     "シガーマイルH": "雪茄一哩讓賽",
     "シガーマイルハンデキャップ": "雪茄一哩讓賽",
     "ミスタープロスペクターS": "淘金者錦標",
@@ -3078,7 +2994,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     "フラワーC": "百花盃",
     "フラワーカップ": "百花盃",
     "中山グランドジャンプ": "中山GJ",
-    // v1.0.0.2 audit: HKJC-verified G1/G2/G3 & promoted JP entries
     "アンダーウッドS": "木下錦標",
     "トゥーラックH": "杜勒讓賽",
     "マイトアンドパワー": "神威錦標",
@@ -3162,7 +3077,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     "ファンタジーS（米）": "幻想錦標（美）",
     "フェニックスS（米）": "鳳凰錦標（美）",
     "スチュワーズC（英）": "董事盃（英）",
-    // Trial stakes completeness & South African G1 additions
     "ダービートライアルS": "打吡預賽錦標",
     "ダービートライアル": "打吡預賽錦標",
     "愛ダービートライアルS": "打吡預賽錦標",
@@ -3183,7 +3097,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     "SA牝馬三冠": "南非雌馬三冠",
     "SAゴールデンスリッパー": "金拖鞋大賽（南非）",
     "ゴールデンスリッパー": "金拖鞋大賽",
-    // User-approved horse-named graded/listed races (JP)
     "アーバンシー賞": "海都市錦標",
     "ミエスク賞": "美艷時刻錦標",
     "ムーンライトクラウド賞": "月影雲霞錦標",
@@ -3232,9 +3145,7 @@ window.AHONOORA_HKJC_DATA = (function () {
     "マイトアンドパワーS": "神威錦標",
   };
 
-  // 无 HKJC 官方中文译名时的欧美分级赛/表列赛片假名 -> 英文原名兜底表
   const FALLBACK_EN_RACE_BY_JP = {
-    // ===== 美国 / 加拿大 G1/G2/G3/Listed（无港译） =====
     'ビホルダーマイルS': 'Beholder Mile Stakes',
     'マディソンS': 'Madison Stakes',
     'ダービーシティディスタフS': 'Derby City Distaff Stakes',
@@ -3387,7 +3298,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'ラトロワンヌS': 'La Troienne Stakes',
     'スピナウェイS': 'Spinaway Stakes',
 
-    // ===== 欧洲（英/爱/法/德/意）G2/G3/Listed（无港译） =====
     'エアリースタッドS': 'Airlie Stud Stakes',
     'アサシS': 'Athasi Stakes',
     'プライオリーベルS': 'Priory Belle Stakes',
@@ -3474,7 +3384,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'イタリアセントレジャー': 'St Leger Italiano',
     '伊セントレジャー': 'St Leger Italiano',
 
-    // ===== 日本 JRA / NAR 分级赛（HKJC 无官方中文译名，采用官方英文/罗马字名） =====
     'みやこS': 'Miyako Stakes',
     'みやこステークス': 'Miyako Stakes',
     'アンタレスS': 'Antares Stakes',
@@ -3516,7 +3425,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'ブルーバードカップ': 'Bluebird Cup',
     'ダービーグランプリ': 'Derby Grand Prix',
 
-    // ===== 第一轮抽测补充（爱尔兰/法国/日本历史与地方赛事） =====
     'デビュタントS': 'Debutante Stakes',
     'デビュータントS': 'Debutante Stakes',
     'ウッドランズS': 'Woodlands Stakes',
@@ -3546,7 +3454,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'ドゥラメンテ・プレミアム': 'Duramente Premium',
     'ビヤパーティーAiba浦河特別': 'Beer Party Aiba Urakawa Tokubetsu',
 
-    // ===== 第二轮抽测补充 + JRA 表列赛/公开赛(L/OP)全面补全 =====
     'ホリーS': 'Holly Stakes',
     'トロピカルパークダービー': 'Tropical Park Derby',
     'シャーリージョーンズS': 'Shirley Jones Stakes',
@@ -3636,7 +3543,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'ポインセチア賞': 'Poinsettia Sho',
     'エリザベスS': 'Elizabeth Stakes',
 
-    // ===== 第二轮残余 + 第三轮抽测补充 =====
     '札幌日刊スポーツ杯': 'Sapporo Nikkan Sports Hai',
     'キャビン杯特別': 'Cabin Hai Tokubetsu',
     'キャビン杯': 'Cabin Hai',
@@ -3677,7 +3583,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'クリスマスC': 'Christmas Cup',
     'ウインターH': 'Winter Handicap',
 
-    // ===== 第四轮抽测补充 =====
     'ライラック賞': 'Lilac Sho',
     'シュンエイ記念': 'Shunei Kinen',
     'アラブチャンピオン': 'Arab Champion',
@@ -3694,7 +3599,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'ウィンターC': 'Winter Cup',
     'バーデンバーデンC': 'Baden-Baden Cup',
 
-    // ===== 第五轮抽测补充 =====
     '函館日刊スポーツ杯': 'Hakodate Nikkan Sports Hai',
     'メキシコC': 'Mexico Cup',
     'アワディアペギーS': 'Our Dear Peggy Stakes',
@@ -3713,7 +3617,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'マーヴィンムニツJr.記念H': 'Mervin H. Muniz Jr. Memorial Handicap',
     'ファイヤークラッカーH': 'Firecracker Handicap',
 
-    // ===== 第六轮抽测补充 =====
     'ラッケンS': 'Lacken Stakes',
     'カミッジT': 'Cammidge Trophy',
     'アーケイディアS': 'Arcadia Stakes',
@@ -3731,7 +3634,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'エメラルド特別': 'Emerald Tokubetsu',
     'アタックチャレンジ': 'Attack Challenge',
 
-    // ===== 第七轮抽测补充 =====
     'ナショナルブリーダーズプロデュースS': 'National Breeders Produce Stakes',
     'ラウス記念S': 'Rous Memorial Stakes',
     'ボスコーエンS': 'Boscawen Stakes',
@@ -3757,7 +3659,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'ハイペリオンS': 'Hyperion Stakes',
     'シートンデラヴァルS': 'Seaton Delaval Stakes',
 
-    // ===== 第八轮抽测补充 =====
     'ムーンライトH': 'Moonlight Handicap',
     'アルハースH': 'Al Harth Handicap',
     'CBDフィナンシャルサーヴィスH': 'CBD Financial Services Handicap',
@@ -3772,7 +3673,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'ブラッドストーンS': 'Bloodstone Stakes',
     'スプリントチャンピオンシップS': 'Santa Anita Sprint Championship',
 
-    // ===== 第九轮抽测补充 =====
     'シャイヨ賞': 'Prix de Chaillot',
     'トムフールH': 'Tom Fool Handicap',
     'ポーカーH': 'Poker Handicap',
@@ -3802,7 +3702,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'ガーネットオープン': 'Garnet Open',
     'マイル争覇': 'Mile Soha',
 
-    // ===== 第十轮抽测补充 =====
     'マッチレス賞': 'Prix Matchless',
     'マチャド賞': 'Prix Machado',
     'ルーキーチャレンジ': 'Rookie Challenge',
@@ -3830,7 +3729,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'オークランドRCT': 'Auckland Racing Club Trophy',
     'イルミネーションジャンプS': 'Illumination Jump Stakes',
 
-    // ===== 第十一轮抽测补充 =====
     'ドンカスターS': 'Doncaster Stakes',
     'フリーH': 'Free Handicap',
     'ノーウェストホルストTH': 'Norwest Holst Trophy Handicap',
@@ -3853,7 +3751,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'キラヴーランS': 'Killavullan Stakes',
     'レッドカーペットH': 'Red Carpet Handicap',
 
-    // ===== 第十二轮抽测补充 =====
     'マラヴェディス賞': 'Prix Maravedis',
     'エヴリ大賞': "Grand Prix d'Evry",
     'クリスマスS': 'Christmas Stakes',
@@ -3877,11 +3774,9 @@ window.AHONOORA_HKJC_DATA = (function () {
     'モデスティH': 'Modesty Handicap',
     'サンライズS': 'Sunrise Stakes',
 
-    // ===== 第十三轮抽测补充 =====
     'プロミネントジョッキーズT': 'Prominent Jockeys Trophy',
     'センテニアルパークS': 'Centennial Park Stakes',
 
-    // ===== 第十四轮抽测补充 =====
     'アルハイルT': 'Al Khail Trophy',
     'ヤコウレフ賞': 'Prix Yacowlef',
     'ランプライターH': 'Lamplighter Handicap',
@@ -3899,11 +3794,9 @@ window.AHONOORA_HKJC_DATA = (function () {
     'フェアグラウンズH': 'Fair Grounds Handicap',
     'マーヴィンHムニツJr.記念H': 'Mervin H. Muniz Jr. Memorial Handicap',
 
-    // ===== 第十五轮抽测补充 =====
     '特ハン': 'Special Handicap',
     'キャッシュコールマイル招待S': 'CashCall Mile Invitational Stakes',
 
-    // ===== 第十六轮抽测补充 =====
     'サンシャインミリオンズF&Mスプリント': 'Sunshine Millions Filly & Mare Sprint',
     'デザートストーマーH': 'Desert Stormer Handicap',
     'アグリームH': 'A Gleam Handicap',
@@ -3923,7 +3816,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'コーク&オラリーS': 'Cork and Orrery Stakes',
     'ビーズウィングS': 'Beeswing Stakes',
 
-    // ===== 第十七轮抽测补充 =====
     'マッチメーカー競走': 'Matchmaker Race',
     'ヴィンターファフォリテン賞': 'Preis des Winterfavoriten',
     'サザンカ特別': 'Sazanka Tokubetsu',
@@ -3936,7 +3828,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'フリオーソレジェンドC': 'Furioso Legend Cup',
     'マイルグランプリ': 'Mile Grand Prix',
 
-    // ===== 第十八轮抽测补充 =====
     'チューリップS': 'Tulip Stakes',
     'セレサンクルー賞': 'Prix de la Celle-Saint-Cloud',
     'ジャンドショードネイ賞': 'Prix Jean de Chaudenay',
@@ -3992,7 +3883,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     '秋陽ジャンプS': 'Shuyo Jump Stakes',
     'スタンドC': 'Stand Cup',
     'フラッドライトS': 'Floodlit Stakes',
-    // Round 19 English fallbacks
     'コスモバルク記念': 'Cosmo Bulk Kinen',
     '日商プロパン石油特別': 'Nissho Propane Oil Tokubetsu',
     'アベルグワンS': 'Abergwaun Stakes',
@@ -4023,13 +3913,11 @@ window.AHONOORA_HKJC_DATA = (function () {
     'マリビノンプレート': 'Maribyrnong Plate',
     'マンフレッドS': 'Manfred Stakes',
     '阪神競馬場スタンド完成記念': 'Hanshin Racecourse Stand Completion Memorial',
-    // Historical predecessor race names (English originals)
     'ヤルンバS': 'Yalumba Stakes',
     'クレイグリーS': 'Craiglee Stakes',
     'ウインターS': 'Winter Stakes',
     'ウィンターS': 'Winter Stakes',
     'レーンズエンドS': 'Lane\'s End Stakes',
-    // US races kept in English per HKJC (no official HKJC Chinese name)
     'Hアレンジャーケンズ記念S': 'H. Allen Jerkens Memorial Stakes',
     'アレンジャーケンズ記念S': 'H. Allen Jerkens Memorial Stakes',
     'HアレンジャーケンズS': 'H. Allen Jerkens Stakes',
@@ -4049,7 +3937,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'アルシバイアディーズS': 'Alcibiades Stakes',
     'アルキビアデスS': 'Alcibiades Stakes',
     'アルキビアデスH': 'Alcibiades Stakes',
-    // Demoted in 1.2.17 (not on racing.hkjc.com or zh.wikipedia.org)
     'アゼリS': 'Azeri Stakes',
     'ジャックカルティエS': 'Jacques Cartier Stakes',
     'ツインスパイアーズターフスプリントS': 'Twin Spires Turf Sprint Stakes',
@@ -4069,7 +3956,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'アップアンドカミングS': 'Up and Coming Stakes',
     'キンダーガーテンS': 'Kindergarten Stakes',
     'ロックフェルS': 'Rockfel Stakes',
-    // Added in 1.2.19 (AU/NZ/HK/UK/IRE/FR English fallbacks)
     'ウォーウィックS': 'Warwick Stakes',
     'ウォリックS': 'Warwick Stakes',
     'スプリントクラシック': 'Sprint Classic',
@@ -4277,7 +4163,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'ナショナルパナソニックC': 'National Panasonic Cup',
     'パナソニックC': 'Panasonic Cup',
     'クイーンズダイヤモンドジュビリーC': 'Queen\'s Diamond Jubilee Cup',
-    // Added in 1.2.19b (remaining GI/GII/GIII/L English/French fallbacks)
     'ティムロジャースS': 'Tim Rogers Stakes',
     'テスタロッサS': 'Testa Rossa Stakes',
     'パリスレーンH': 'Paris Lane Stakes',
@@ -4360,7 +4245,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'クレールフォンテーヌ大賞': 'Grand Prix de Clairefontaine',
     'コートダジュール大賞': 'Grand Prix de la Riviera Cote d\'Azur',
     'ブローニュ賞': 'Prix de Boulogne',
-    // v1.2.20 20th-century, active & regional English fallbacks
     'ＨアレンジャーケンスＳ': 'H. Allen Jerkens Stakes',
     'Ｈアレンジャーケンス記念Ｓ': 'H. Allen Jerkens Memorial Stakes',
     'Ｈアレンジャーケンス記念ステークス': 'H. Allen Jerkens Memorial Stakes',
@@ -4419,7 +4303,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'サーアイヴァーＨ': 'Sir Ivor Handicap',
     'コミッショネールＨ': 'Commissionaire Handicap',
     '55秒チャレンジＨ2': '55 Second Challenge Heat 2',
-    // === 1970-1980 全覆盖补全 (v1.2.21) ===
     'マールボロＣ招待Ｈ': 'Marlboro Cup Invitational Handicap',
     'マールボロＣＨ': 'Marlboro Cup Handicap',
     'マールボロＣ': 'Marlboro Cup',
@@ -4848,7 +4731,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'ビクトリーC': 'Victory Cup',
     'サンシャインＣ': 'Sunshine Cup',
     'ミルクランド特別': 'Milkland Tokubetsu',
-    // === 1970-1980 海外非分级赛英文兜底 (v1.2.21) ===
     'マールボロナーサリーＳ': 'Marlboro Nursery Stakes',
     'バンティローレスＳ': 'Bunty Lawless Stakes',
     'ユースフルＳ': 'Youthful Stakes',
@@ -5526,7 +5408,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'トーキー2歳牝馬競走': 'Torquay 2YO Fillies Race',
     'ワットンマナースタッドＳ': 'Watton Manor Stud Stakes',
     'ジャクリンクルグマン招待Ｓ': 'Jacklyn Klugman Invitational Stakes',
-    // v1.2.23 2000-2010 fallback races
     "サラブレッドチャレンジＣ": "Thoroughbred Challenge Cup",
     "ＪＢＣマイル": "JBC Mile",
     "全日本サラブレッドＣ": "Zen-Nippon Thoroughbred Cup",
@@ -7763,7 +7644,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     "岩手ダービーダイヤモンドＣ": "Iwate Derby Diamond Cup",
     "南部杯カウントダウン": "Nanbu Hai Countdown",
     "スピードシンボリメモリアル": "Speed Symboli Memorial",
-  // v1.2.25 2011-present fallback races + strict HKJC audit reverts
   "ジムダンディS": "Jim Dandy Stakes",
   "サバーバンS": "Suburban Stakes",
   "サバーバンH": "Suburban Handicap",
@@ -8863,7 +8743,6 @@ window.AHONOORA_HKJC_DATA = (function () {
   "ＮＹブリーダーズフューチュリティ": "New York Breeders' Futurity",
   "ＵＡＥ2000ギニートライアル": "UAE 2000 Guineas Trial",
   "ＶＯＢＩＳゴールドダッシュ": "VOBIS Gold Dash",
-  // v1.2.27 1981-1999 fallback races
   "札幌スプリントＳ": "Sapporo Sprint Stakes",
   "札幌スプリントＣ": "Sapporo Sprint Cup",
   "東海ウインターＳ": "Tokai Winter Stakes",
@@ -11171,7 +11050,6 @@ window.AHONOORA_HKJC_DATA = (function () {
   "ＷＥＢＮフロッグＳ": "WEBN Frog Stakes",
   "ＷＨビショップＨ": "W. H. Bishop Handicap",
 
-    // v1.2.28: HKJC strict audit fallback additions
     "スプリントＣＳ": "William Hill Sprint Championship",
     "ナタルマS": "Natalma Stakes",
     "ベルトランデュブルイユ賞": "Prix Bertrand du Breuil",
@@ -11209,7 +11087,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     "東京ダービー": "Tokyo Derby",
     "東京スポーツ杯3歳S": "Tokyo Sports Hai Sansai Stakes",
     "デイリー杯3歳S": "Daily Hai Sansai Stakes",
-    // v1.2.29 1764-1969 fallback races
     "ウエストバリーＳ": "Westbury Stakes",
     "ニューＳ": "New Stakes",
     "エヴリ賞": "Prix d'Évry",
@@ -12505,7 +12382,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     "ＷＧギルモアＨ": "W. G. Gilmore Handicap",
     "ＷＬ＆メクタークリスティー記念ＴＨチェイス": "W. L. & Hector Christie Memorial Trophy Handicap Chase",
     "ＷＰバーチ記念Ｈ": "W. P. Burch Memorial Handicap",
-    // v1.2.31
     "ハイトオブファッションＳ": "Height of Fashion Stakes",
   };
 

@@ -4,10 +4,6 @@
   const DATA = window.AHONOORA_HKJC_DATA;
   if (!DATA) return;
 
-  // ========================
-  // 1. 基础配置
-  // ========================
-  // 仅修改季军（3着）为浅铜色，冠亚军保持 ahonoora 原本配色
   const BRONZE_BG = '#ECC8A0';
   const BRONZE_TEXT = '#000000';
 
@@ -26,9 +22,6 @@
   const LATIN_TITLE_RE = /^[A-Za-z0-9\s'’&.,\-()\/ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩéèêëàâäôöûüçñÉÈÊËÀÂÄÔÖÛÜÇÑ]+$/;
   const IGNORE_EN_RE = /^(TOP|RACE HISTORY|YouTube|Facebook|Special Data|Since |unofficial source|Mailto|HKD|USD|EUR|GBP|AUD|JPY)/i;
 
-  // ========================
-  // 2. 工具函数
-  // ========================
   function toHalfWidth(str) {
     return str
       .replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
@@ -42,9 +35,14 @@
   }
 
   function getTextWithoutRuby(el) {
-    const clone = el.cloneNode(true);
-    clone.querySelectorAll('rt, rp').forEach((n) => n.remove());
-    return clone.textContent.replace(/\s+/g, ' ').trim();
+    if (!el) return '';
+    if (!el.querySelector || !el.querySelector('rt, rp')) {
+      return (el.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+    const body = new DOMParser().parseFromString(el.innerHTML, 'text/html').body;
+    if (!body) return (el.textContent || '').replace(/\s+/g, ' ').trim();
+    body.querySelectorAll('rt, rp').forEach((n) => n.remove());
+    return (body.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
   function normalizeJpRaceKey(name) {
@@ -101,7 +99,6 @@
     return str.replace(/\b([a-z])/g, (m, c) => c.toUpperCase());
   }
 
-  // 预构建归一化日文赛事 -> HKJC 译名索引，以及无港译片假名赛事的英文兜底索引
   const HKJC_RACE_BY_JP_NORM = {};
   for (const [jp, hkjc] of Object.entries(DATA.HKJC_RACE_BY_JP)) {
     HKJC_RACE_BY_JP_NORM[jp] = hkjc;
@@ -131,7 +128,6 @@
       if (swapH) return swapH;
     }
 
-    // 兼容带括号副称（如「優駿牝馬（オークス）」「東京優駿（日本ダービー）」），跳过「天皇賞（春/秋）」及国家后缀（如「メイトロンS（米）」）避免丢失国别区分
     const parenMatch = jpName.match(/^([^（(]+)[（(]([^）)]+)[）)]$/);
     if (parenMatch && !/^(?:米|英|仏|愛|独|伊|豪|加|南ア|SA|ＳＡ|NZ|ＮＺ)$/.test(parenMatch[2].trim())) {
       const outer = parenMatch[1].trim();
@@ -168,7 +164,6 @@
     return '';
   }
 
-  // 常见通用赛事级别/班次片假名规范化（如 オープン、1勝クラス、クラス2S、アラブ系 等）
   function resolveGenericClassRaceName(jpName) {
     if (!jpName || !hasKatakana(jpName)) return '';
     const divMatch = jpName.match(/^(.+?)\s*[（(]分割(\d+)[）)]$/);
@@ -222,7 +217,6 @@
         .replace(/オープン$/g, '公開賽');
       if (!hasKatakana(arab)) return arab;
     }
-    // 日本地方競馬（NAR）纯血/阿拉伯及年龄/分级片假名班次（如 サラ3歳、アラA2B1特別、4歳ア、A1イ特別、D1ニ 等）
     if (/^(?:サラ|アラ)(?=[0-9一二三四五六七八九十A-D])/i.test(hw) || /^(?:\d+歳|[A-D]\d?)[アイウロハニ]/.test(hw) || /^\d+歳[A-D]\d?[イロハニ]/.test(hw)) {
       let nar = hw
         .replace(/^サラ/, '純血')
@@ -276,7 +270,6 @@
     try {
       localStorage.setItem(key, JSON.stringify(val));
     } catch {
-      // 忽略存储异常
     }
   }
 
@@ -304,9 +297,6 @@
     }
   }
 
-  // ========================
-  // 3. 页面与表格判断
-  // ========================
   function isHorseRecordPage() {
     if (document.body && document.body.textContent.includes('馬名をクリックすると')) {
       return false;
@@ -330,9 +320,6 @@
     return !!(table && table.textContent.includes('優駿達の蹄跡TOP') && table.rows.length <= 3);
   }
 
-  // ========================
-  // 4. 功能一：马匹个人战绩页仅季军（3着）浅铜色高亮
-  // ========================
   function highlightThirdPlace() {
     if (!isHorseRecordPage()) return;
 
@@ -352,9 +339,6 @@
     }
   }
 
-  // ========================
-  // 5. 功能二：统一日期列与人名列单行显示
-  // ========================
   function normalizeDateCell(td) {
     const target = td.querySelector('a') || td;
     target.querySelectorAll('br').forEach((br) => br.replaceWith(document.createTextNode(' ')));
@@ -432,9 +416,6 @@
     }
   }
 
-  // ========================
-  // 6. 功能三：片假名赛马场替换为香港赛马会译名（无译名则回退英文，原汉字不改）
-  // ========================
   function resolveCourseName(td, jpText) {
     if (!hasKatakana(jpText)) return '';
 
@@ -497,9 +478,6 @@
     }
   }
 
-  // ========================
-  // 7. 功能四：全站赛事标题、详情页抬头、主页/列表链接与表格替换为港译
-  // ========================
   async function getRh2Dictionary() {
     const cached = loadJson(CACHE_KEY_RH2, null);
     if (cached && cached.ts && (Date.now() - cached.ts < RH2_TTL_MS) && cached.map) {
@@ -544,62 +522,68 @@
 
   function extractEnglishTitleFromRacePage(doc) {
     if (!doc || !doc.body) return '';
-    const body = doc.body.cloneNode(true);
-    body.querySelectorAll('script, style, form, iframe, img, object, embed, rt, rp').forEach((n) => n.remove());
+    try {
+      const parsed = new DOMParser().parseFromString(doc.body.innerHTML, 'text/html');
+      const body = parsed && parsed.body;
+      if (!body) return '';
+      body.querySelectorAll('script, style, form, iframe, img, object, embed, rt, rp').forEach((n) => n.remove());
 
-    // 移除导航栏以及所有赛果/历代胜马数据表，防止将头马名称（如 Camelot）误判为赛事英文名
-    body.querySelectorAll('table').forEach((tbl) => {
-      const txt = tbl.textContent || '';
-      if (
-        txt.includes('優駿達の蹄跡TOP') ||
-        txt.includes('着順') ||
-        txt.includes('馬番') ||
-        txt.includes('馬名') ||
-        txt.includes('騎手') ||
-        txt.includes('調教師') ||
-        txt.includes('優勝馬') ||
-        txt.includes('施行年') ||
-        tbl.rows.length > 4
-      ) {
-        tbl.remove();
-      }
-    });
+      body.querySelectorAll('table').forEach((tbl) => {
+        const txt = tbl.textContent || '';
+        if (
+          txt.includes('優駿達の蹄跡TOP') ||
+          txt.includes('着順') ||
+          txt.includes('馬番') ||
+          txt.includes('馬名') ||
+          txt.includes('騎手') ||
+          txt.includes('調教師') ||
+          txt.includes('優勝馬') ||
+          txt.includes('施行年') ||
+          tbl.rows.length > 4
+        ) {
+          tbl.remove();
+        }
+      });
 
-    const htmlWithBreaks = body.innerHTML
-      .replace(/<br\s*\/?>/gi, '\n')
-      .replace(/<\/(p|div|tr|td|th|h[1-6])>/gi, '\n');
-    const tmp = new DOMParser().parseFromString(htmlWithBreaks, 'text/html').body;
+      const htmlWithBreaks = body.innerHTML
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/(p|div|tr|td|th|h[1-6])>/gi, '\n');
+      const tmp = new DOMParser().parseFromString(htmlWithBreaks, 'text/html').body;
+      if (!tmp) return '';
 
-    const lines = tmp.textContent
-      .split('\n')
-      .map((s) => s.replace(/\s+/g, ' ').trim())
-      .filter(Boolean)
-      .slice(0, 12);
+      const lines = tmp.textContent
+        .split('\n')
+        .map((s) => s.replace(/\s+/g, ' ').trim())
+        .filter(Boolean)
+        .slice(0, 12);
 
-    const STOP_LINE_RE = /\d{4}\/\d{1,2}\/\d{1,2}|賞金|馬名をクリック|着順|馬番|枠順|優勝馬|施行年|頭数|動画/;
-    const CELL_NOISE_RE = /^(?:\d+(?:着|番|頭|人)|[牡牝セ]\d+|\d+(?:\.\d+)?)$/;
+      const STOP_LINE_RE = /\d{4}\/\d{1,2}\/\d{1,2}|賞金|馬名をクリック|着順|馬番|枠順|優勝馬|施行年|頭数|動画/;
+      const CELL_NOISE_RE = /^(?:\d+(?:着|番|頭|人)|[牡牝セ]\d+|\d+(?:\.\d+)?)$/;
 
-    for (let i = 0; i < Math.min(lines.length, 6); i++) {
-      const line = lines[i];
-      if (STOP_LINE_RE.test(line)) break;
-      if (
-        line.length >= 4 &&
-        line.length <= 95 &&
-        !JP_CHAR_RE.test(line) &&
-        /[A-Za-z]{3,}/.test(line) &&
-        LATIN_TITLE_RE.test(line) &&
-        !IGNORE_EN_RE.test(line)
-      ) {
-        const nextLine = lines[i + 1] || '';
-        const prevLine = lines[i - 1] || '';
-        const validNext = JP_CHAR_RE.test(nextLine) && !CELL_NOISE_RE.test(nextLine);
-        const validPrev = JP_CHAR_RE.test(prevLine) && !CELL_NOISE_RE.test(prevLine);
-        if (validNext || validPrev) {
-          return line;
+      for (let i = 0; i < Math.min(lines.length, 6); i++) {
+        const line = lines[i];
+        if (STOP_LINE_RE.test(line)) break;
+        if (
+          line.length >= 4 &&
+          line.length <= 95 &&
+          !JP_CHAR_RE.test(line) &&
+          /[A-Za-z]{3,}/.test(line) &&
+          LATIN_TITLE_RE.test(line) &&
+          !IGNORE_EN_RE.test(line)
+        ) {
+          const nextLine = lines[i + 1] || '';
+          const prevLine = lines[i - 1] || '';
+          const validNext = JP_CHAR_RE.test(nextLine) && !CELL_NOISE_RE.test(nextLine);
+          const validPrev = JP_CHAR_RE.test(prevLine) && !CELL_NOISE_RE.test(prevLine);
+          if (validNext || validPrev) {
+            return line;
+          }
         }
       }
+      return '';
+    } catch {
+      return '';
     }
-    return '';
   }
 
   function extractRubyEnglishHint(td) {
@@ -774,7 +758,6 @@
     return `${prefix}${resolved}${sepSuffix}`.trim();
   }
 
-  // 解析 <a href> 内部包含 <br> 的双行赛名（如 rh2.html 的「英2000ギニー<BR>Two Thousand Guineas Stakes」或跨行日文赛名）
   function replaceLinkWithLineBreaks(a, rh2Map) {
     const brs = a.querySelectorAll('br');
     if (brs.length === 0) return false;
@@ -843,15 +826,12 @@
     return false;
   }
 
-  // 7A. 替换赛事详情页 / 历代胜马页顶部标题框中的日文赛事名与片假名马场名
   function replaceRacePageHeaderAndTitle(rh2Map) {
     if (/\/rh2\.html$/i.test(location.pathname)) return;
 
-    // 尝试提取本页英文赛事标题（如赛果页顶部的 Hong Kong Gold Cup）
     const pageEnTitle = extractEnglishTitleFromRacePage(document);
     const pageHkjcFromEn = lookupHkjcByEn(pageEnTitle);
 
-    // 先处理赛果页/历代胜马页蓝框内被 <BR> 拆分的 <BIG> 赛名标题
     const headerBigs = document.querySelectorAll('table big, h1, h2, h3');
     for (const el of headerBigs) {
       if (isNavMenuElement(el)) continue;
@@ -883,7 +863,6 @@
       }
     }
 
-    // 扫描页面文本节点（跳过脚本、样式、导航栏及数据表格正文）
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const textNodes = [];
     let node;
@@ -897,7 +876,6 @@
       textNodes.push(node);
     }
 
-    // 仅处理页面前部标题区（如蓝框内的赛名、赛场行）及 h1-h3（含无港译片假名马场的英文兜底）
     const courseEntries = Object.entries({ ...FALLBACK_EN_COURSE_MAP, ...HKJC_COURSE_MAP })
       .sort((a, b) => b[0].length - a[0].length);
 
@@ -916,7 +894,6 @@
       const trimmed = tn.nodeValue.trim();
       if (!trimmed) continue;
 
-      // 匹配「香港ゴールドカップ (GI)」或纯赛事名（严防误替换奖金行/日期行）
       const m = trimmed.match(/^(.+?)(\s*[\(（](?:G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+|L|PrH)[\)）])?$/);
       if (m) {
         const baseJp = m[1].trim();
@@ -936,7 +913,6 @@
         }
       }
 
-      // 替换详情页抬头行中的片假名马场（如「2026/3/28 アラブ首長国連邦・メイダン9R」）
       if (hasKatakana(trimmed) && /\d{4}\/\d{1,2}\/\d{1,2}|R\s/.test(trimmed)) {
         let updated = tn.nodeValue;
         for (const [jpCourse, mappedCourse] of courseEntries) {
@@ -950,7 +926,6 @@
       }
     }
 
-    // 同步浏览器标签页标题（支持带年份如「キングジョージⅥ世＆クイーンエリザベスＳ2024」）
     if (document.title) {
       const titleClean = document.title.trim();
       const translatedTitle =
@@ -963,7 +938,6 @@
     }
   }
 
-  // 7B. 替换主页、年度列表、赛事总览、底部返回链接等所有带赛事名的 <a> 链接
   function replaceStandaloneRaceLinks(rh2Map, urlCache, pendingFetches) {
     if (/\/rh2\.html$/i.test(location.pathname)) return;
 
@@ -979,7 +953,6 @@
       const jpText = getTextWithoutRuby(a);
       if (!jpText || !JP_CHAR_RE.test(jpText)) continue;
 
-      // 1) 底部「XXX歴代勝ち馬一覧へ戻る」链接（支持无港译片假名赛事回退英文）
       const backMatch = jpText.match(/^(.+?)(歴代勝ち馬一覧へ戻る)$/);
       if (backMatch) {
         const racePart = backMatch[1].trim();
@@ -1018,7 +991,6 @@
         continue;
       }
 
-      // 2) 直接匹配赛事名（主页「先週/今週の主な重賞レース」、年度重赏表、国内/海外总览等）
       const directTranslated = translateRaceTextWithAffixes(jpText, '', rh2Map);
       if (directTranslated) {
         applyRaceName(a, jpText, directTranslated, '');
@@ -1028,7 +1000,6 @@
     }
   }
 
-  // 7C. 替换 rh2.html（海外 RACE HISTORY 赛事总览）页面上的所有日文赛名
   function replaceOnRh2Page() {
     if (!/\/rh2\.html$/i.test(location.pathname)) return;
     const links = document.querySelectorAll('td a[href]');
@@ -1048,7 +1019,6 @@
     }
   }
 
-  // 7E. 全站非战绩表/总览表中的纯文本赛事单元格（如年度重赏、受赏马主要胜鞍、无标准表头的总览格）
   function replaceOverviewPlainRaceCells(rh2Map) {
     const tables = document.querySelectorAll('table');
     for (const table of tables) {
@@ -1085,7 +1055,6 @@
             continue;
           }
 
-          // 支持以「、」分隔的多项赛事（如受赏马一览/主要胜鞍）
           if (jpText.includes('、')) {
             const parts = jpText.split('、');
             let changed = false;
@@ -1107,7 +1076,6 @@
     }
   }
 
-  // 7F. 替换主页「更新履歴」等区块中「レース結果：」后紧跟的纯文本/ruby 赛事名（如「レース結果：オグデンフィップスＳ'04」）
   function replaceUpdateHistoryRaces(rh2Map) {
     const LABEL_RE = /(?:レース結果|歴代勝ち馬(?:一覧)?)[：:]/;
     const BLOCK_TAGS = new Set(['BR', 'P', 'DIV', 'TABLE', 'HR', 'UL', 'OL', 'LI']);
@@ -1175,7 +1143,6 @@
         const lineText = lineNodes.map(nodeCleanText).join('');
         if (!LABEL_RE.test(lineText)) continue;
 
-        // 将该行按 <a> 标签切分为非链接内联片段
         const chunks = [];
         let curChunk = [];
         for (const node of lineNodes) {
@@ -1245,7 +1212,6 @@
     }
   }
 
-  // 7D. 替换各类战绩表、主页重赏表、年度赛事表中的赛事名列
   async function replaceAllRaces() {
     if (/\/rh2\.html$/i.test(location.pathname)) {
       replaceOnRh2Page();
@@ -1256,7 +1222,6 @@
     const urlCache = loadJson(CACHE_KEY_URL, {});
     const pendingFetches = new Map();
 
-    // 先处理详情页抬头、独立赛事链接、更新履历内联赛名及全站总览纯文本赛事格
     replaceRacePageHeaderAndTitle(rh2Map);
     replaceStandaloneRaceLinks(rh2Map, urlCache, pendingFetches);
     replaceUpdateHistoryRaces(rh2Map);
@@ -1307,7 +1272,6 @@
         const jpText = getTextWithoutRuby(targetEl);
         if (!jpText || !JP_CHAR_RE.test(jpText)) continue;
 
-        // 1) 国内外赛事优先查日文 -> HKJC 译名表，再查无港译英文兜底表（覆盖无港译日本分级赛如 Artemis Stakes）
         const directHkjc = lookupHkjcByJp(jpText);
         if (directHkjc) {
           applyRaceName(targetEl, jpText, directHkjc, '');
@@ -1329,7 +1293,6 @@
 
         if (isJpCourse) continue;
 
-        // 2) 通过 rh2.html 拿到英文名，再转 HKJC 译名
         const rh2En = rh2Map[jpText] || rh2Map[normalizeJpRaceKey(jpText)];
         if (rh2En) {
           const finalName = resolveFinalRaceName(jpText, rh2En);
@@ -1340,7 +1303,6 @@
           continue;
         }
 
-        // 3) 检查单元格 <ruby> 英文注音是否直接命中 HKJC 词库
         const rubyHint = extractRubyEnglishHint(td);
         if (rubyHint) {
           const hkjcFromHint = lookupHkjcByEn(rubyHint);
@@ -1351,7 +1313,6 @@
           }
         }
 
-        // 4) 有站内详情页链接：查缓存或加入后台抓取队列
         if (link) {
           let urlObj;
           try {
@@ -1379,7 +1340,6 @@
           }
         }
 
-        // 5) 无链接的外国赛事：先查无港译英文兜底表，再用 <ruby> 英文注音查 HKJC 译名或回退英文
         const fallbackEn = FALLBACK_EN_RACE_BY_JP_NORM[jpText] || FALLBACK_EN_RACE_BY_JP_NORM[normalizeJpRaceKey(jpText)] || '';
         if (fallbackEn) {
           applyRaceName(targetEl, jpText, fallbackEn, fallbackEn);
