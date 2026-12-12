@@ -60,13 +60,19 @@
       .replace(/ステークス$/i, 'S')
       .replace(/カップ$/i, 'C')
       .replace(/ハンデキャップ$/i, 'H')
+      .replace(/ハンデ$/i, 'H')
       .replace(/トロフィー$/i, 'T')
       .replace(/メモリアル/g, '記念')
+      .replace(/Ⅰ/g, '1')
       .replace(/Ⅱ/g, '2')
       .replace(/Ⅲ/g, '3')
       .replace(/Ⅳ/g, '4')
+      .replace(/Ⅴ/g, '5')
       .replace(/Ⅵ/g, '6')
       .replace(/Ⅶ/g, '7')
+      .replace(/Ⅷ/g, '8')
+      .replace(/Ⅸ/g, '9')
+      .replace(/Ⅹ/g, '10')
       .toUpperCase();
   }
 
