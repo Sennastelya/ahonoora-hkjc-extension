@@ -133,7 +133,7 @@
 
     // 兼容带括号副称（如「優駿牝馬（オークス）」「東京優駿（日本ダービー）」），跳过「天皇賞（春/秋）」及国家后缀（如「メイトロンS（米）」）避免丢失国别区分
     const parenMatch = jpName.match(/^([^（(]+)[（(]([^）)]+)[）)]$/);
-    if (parenMatch && !/^(?:米|英|仏|愛|独|伊|豪|加|南ア|NZ|ＮＺ)$/.test(parenMatch[2].trim())) {
+    if (parenMatch && !/^(?:米|英|仏|愛|独|伊|豪|加|南ア|SA|ＳＡ|NZ|ＮＺ)$/.test(parenMatch[2].trim())) {
       const outer = parenMatch[1].trim();
       const inner = parenMatch[2].trim();
       if (outer && outer !== '天皇賞') {
@@ -707,7 +707,7 @@
     const directHit = lookupHkjcByJp(trimmed) || lookupFallbackEnByJp(trimmed);
     if (directHit && directHit !== trimmed) return directHit;
     const m = trimmed.match(
-      /^(\d{4}年?\s*)?(.+?)(\s*(?:[\(（](?:G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+|L|PrH|\d+回)[\)）]|(?:\s*(?:18|19|20)\d{2}年?)|(?:\s*['’]\d{2})|(?:\d+回)|(?:×\d+)))?$/
+      /^(\d{4}年?\s*)?(.+?)(\s*(?:[\(（](?:G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+|L|PrH|\d+回)[\)）]|(?:\s*(?:18|19|20)\d{2}年?)|(?:\s*['’]\d{2})|(?:\d+回)|(?:\d+着)|(?:×\d+)))?$/
     );
     if (!m) return '';
     const prefix = m[1] || '';
@@ -728,10 +728,10 @@
     }
     if (!resolved) {
       const countryPrefixMatch = core.match(
-        /^(米|英|仏|愛|独|伊|豪|加|南ア|NZ|ＮＺ)([ァ-ヶー0-9A-Za-z].+)$/
+        /^(米|英|仏|愛|独|伊|豪|加|南ア|SA|ＳＡ|NZ|ＮＺ)([ァ-ヶー0-9A-Za-z].+)$/
       );
       const countrySuffixMatch = !countryPrefixMatch
-        ? core.match(/^(.+?)[（(](米|英|仏|愛|独|伊|豪|加|南ア|NZ|ＮＺ)[）)]$/)
+        ? core.match(/^(.+?)[（(](米|英|仏|愛|独|伊|豪|加|南ア|SA|ＳＡ|NZ|ＮＺ)[）)]$/)
         : null;
       if (countryPrefixMatch || countrySuffixMatch) {
         const cKey = countryPrefixMatch ? countryPrefixMatch[1] : countrySuffixMatch[2];
@@ -753,6 +753,8 @@
             豪: { zh: '澳', en: 'AUS', zhRe: /澳洲|澳大利亞|維多利亞|悉尼|墨爾本|AUS/ },
             加: { zh: '加', en: 'CAN', zhRe: /加拿大|CAN/ },
             南ア: { zh: '南非', en: 'SAF', zhRe: /南非|SAF/ },
+            SA: { zh: '南非', en: 'SAF', zhRe: /南非|SAF/ },
+            ＳＡ: { zh: '南非', en: 'SAF', zhRe: /南非|SAF/ },
             NZ: { zh: '紐', en: 'NZ', zhRe: /紐西蘭|新西蘭|NZ/ },
             ＮＺ: { zh: '紐', en: 'NZ', zhRe: /紐西蘭|新西蘭|NZ/ }
           };
@@ -1073,7 +1075,8 @@
           if (td.querySelector('table, a[href]')) continue;
 
           const jpText = getTextWithoutRuby(td);
-          if (!jpText || !JP_CHAR_RE.test(jpText) || jpText.length > 80) continue;
+          const maxLen = jpText && jpText.includes('、') ? 400 : 80;
+          if (!jpText || !JP_CHAR_RE.test(jpText) || jpText.length > maxLen) continue;
 
           const single = translateRaceTextWithAffixes(jpText, '', rh2Map);
           if (single) {
