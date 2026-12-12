@@ -19,7 +19,7 @@ Chrome 扩展（Manifest V3）。将**优骏达的蹄迹（ahonoora.com）**全�
 ## 文件结构
 
 <<<<<<< HEAD
-- `manifest.json`：扩展配置清单（当前版本 `v1.0.0.1`，仅作用于 `*://ahonoora.com/*` 与 `*://*.ahonoora.com/*`）
+- `manifest.json`：扩展配置清单（当前版本 `v1.0.0.2`，仅作用于 `*://ahonoora.com/*` 与 `*://*.ahonoora.com/*`）
 =======
 - `manifest.json`：扩展配置清单
 >>>>>>> a00046931b7769917472ec6d418b74eb80348bc0

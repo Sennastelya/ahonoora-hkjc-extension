@@ -131,9 +131,9 @@
       if (swapH) return swapH;
     }
 
-    // 兼容带括号副称（如「優駿牝馬（オークス）」「東京優駿（日本ダービー）」），跳过「天皇賞（春/秋）」避免冲突
+    // 兼容带括号副称（如「優駿牝馬（オークス）」「東京優駿（日本ダービー）」），跳过「天皇賞（春/秋）」及国家后缀（如「メイトロンS（米）」）避免丢失国别区分
     const parenMatch = jpName.match(/^([^（(]+)[（(]([^）)]+)[）)]$/);
-    if (parenMatch) {
+    if (parenMatch && !/^(?:米|英|仏|愛|独|伊|豪|加|南ア|NZ|ＮＺ)$/.test(parenMatch[2].trim())) {
       const outer = parenMatch[1].trim();
       const inner = parenMatch[2].trim();
       if (outer && outer !== '天皇賞') {
@@ -243,16 +243,22 @@
     return '';
   }
 
+  const HKJC_RACE_BY_EN_NORM = {};
+  for (const [en, hkjc] of Object.entries(HKJC_RACE_BY_EN)) {
+    HKJC_RACE_BY_EN_NORM[en] = hkjc;
+    HKJC_RACE_BY_EN_NORM[normalizeEnRaceKey(en)] = hkjc;
+  }
+
   function lookupHkjcByEn(enName) {
     if (!enName) return '';
     const key = normalizeEnRaceKey(enName);
-    if (HKJC_RACE_BY_EN[key]) return HKJC_RACE_BY_EN[key];
+    if (HKJC_RACE_BY_EN_NORM[key]) return HKJC_RACE_BY_EN_NORM[key];
 
     const trimmed = key.replace(/\s+(stakes|handicap|invitational stakes|invitational)$/, '');
-    if (HKJC_RACE_BY_EN[trimmed]) return HKJC_RACE_BY_EN[trimmed];
+    if (HKJC_RACE_BY_EN_NORM[trimmed]) return HKJC_RACE_BY_EN_NORM[trimmed];
 
     const noPrix = key.replace(/^(prix\s+(du|de\s+la|de\s+l|des|de|d)\s+|prix\s+)/, '');
-    if (HKJC_RACE_BY_EN[noPrix]) return HKJC_RACE_BY_EN[noPrix];
+    if (HKJC_RACE_BY_EN_NORM[noPrix]) return HKJC_RACE_BY_EN_NORM[noPrix];
 
     return '';
   }
@@ -698,8 +704,10 @@
   function translateRaceTextWithAffixes(rawText, enHint, rh2Map) {
     if (!rawText || !JP_CHAR_RE.test(rawText)) return '';
     const trimmed = rawText.trim();
+    const directHit = lookupHkjcByJp(trimmed) || lookupFallbackEnByJp(trimmed);
+    if (directHit && directHit !== trimmed) return directHit;
     const m = trimmed.match(
-      /^(\d{4}年?\s*)?(.+?)(\s*(?:[\(（](?:G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+|L|PrH|\d+回)[\)）]|(?:\s*\d{4}年?)|(?:\s*['’]\d{2})|(?:\d+回)|(?:×\d+)))?$/
+      /^(\d{4}年?\s*)?(.+?)(\s*(?:[\(（](?:G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+|L|PrH|\d+回)[\)）]|(?:\s*(?:18|19|20)\d{2}年?)|(?:\s*['’]\d{2})|(?:\d+回)|(?:×\d+)))?$/
     );
     if (!m) return '';
     const prefix = m[1] || '';
@@ -717,6 +725,47 @@
     if (!resolved && rh2Map) {
       const rh2En = rh2Map[core] || rh2Map[normalizeJpRaceKey(core)];
       if (rh2En) resolved = resolveFinalRaceName(core, rh2En);
+    }
+    if (!resolved) {
+      const countryPrefixMatch = core.match(
+        /^(米|英|仏|愛|独|伊|豪|加|南ア|NZ|ＮＺ)([ァ-ヶー0-9A-Za-z].+)$/
+      );
+      const countrySuffixMatch = !countryPrefixMatch
+        ? core.match(/^(.+?)[（(](米|英|仏|愛|独|伊|豪|加|南ア|NZ|ＮＺ)[）)]$/)
+        : null;
+      if (countryPrefixMatch || countrySuffixMatch) {
+        const cKey = countryPrefixMatch ? countryPrefixMatch[1] : countrySuffixMatch[2];
+        const baseCore = (countryPrefixMatch ? countryPrefixMatch[2] : countrySuffixMatch[1]).trim();
+        const rh2BaseEn = rh2Map ? (rh2Map[baseCore] || rh2Map[normalizeJpRaceKey(baseCore)]) : '';
+        const baseResolved =
+          lookupHkjcByJp(baseCore) ||
+          lookupFallbackEnByJp(baseCore) ||
+          resolveGenericClassRaceName(baseCore) ||
+          (rh2BaseEn ? resolveFinalRaceName(baseCore, rh2BaseEn) : '');
+        if (baseResolved && baseResolved !== baseCore) {
+          const countryLabels = {
+            米: { zh: '美', en: 'USA', zhRe: /美國|北美|USA/ },
+            英: { zh: '英', en: 'GB', zhRe: /英國|英皇|葉森|雅士谷|古活|GB|UK/ },
+            仏: { zh: '法', en: 'FR', zhRe: /法國|FR/ },
+            愛: { zh: '愛', en: 'IRE', zhRe: /愛爾蘭|IRE/ },
+            独: { zh: '德', en: 'GER', zhRe: /德國|GER/ },
+            伊: { zh: '意', en: 'ITY', zhRe: /意大利|義大利|ITY/ },
+            豪: { zh: '澳', en: 'AUS', zhRe: /澳洲|澳大利亞|維多利亞|悉尼|墨爾本|AUS/ },
+            加: { zh: '加', en: 'CAN', zhRe: /加拿大|CAN/ },
+            南ア: { zh: '南非', en: 'SAF', zhRe: /南非|SAF/ },
+            NZ: { zh: '紐', en: 'NZ', zhRe: /紐西蘭|新西蘭|NZ/ },
+            ＮＺ: { zh: '紐', en: 'NZ', zhRe: /紐西蘭|新西蘭|NZ/ }
+          };
+          const meta = countryLabels[cKey];
+          if (meta && !meta.zhRe.test(baseResolved)) {
+            resolved = /[\u4e00-\u9fff]/.test(baseResolved)
+              ? `${baseResolved}（${meta.zh}）`
+              : `${baseResolved} (${meta.en})`;
+          } else {
+            resolved = baseResolved;
+          }
+        }
+      }
     }
     if (!resolved || resolved === core) return '';
     const sepSuffix = suffix && /^\d{4}/.test(suffix.trim()) && !/^\s/.test(suffix) ? ` ${suffix}` : suffix;
