@@ -119,12 +119,11 @@
   }
 
   const UNIQUE_STEM_HKJC = {};
-  const UNIQUE_STEM_FB = {};
   (function buildUniqueStemMaps() {
     const BARE_REGION_RE = /^(?:アメリカ|イギリス|フランス|ドイツ|イタリア|オーストラリア|カナダ|アイルランド|ニュージーランド|ドバイ|サウジ|シンガポール|ジャパン|ホンコン|マカオ|アルゼンチン|ブラジル|チリ|ペルー|ウルグアイ|南アフリカ|ヨーロッパ|ケンタッキー|ニューヨーク|カリフォルニア|フロリダ|エクリプス)$/;
     const stemAll = {};
     function reg(k, val, isHkjc) {
-      const m = k.match(/^(.+?)(S|H|C|T|賞|大賞)$/);
+      const m = k.match(/^(.+?)(S|H|大賞)$/);
       if (!m) return;
       const stem = m[1];
       if (stem.length < 4 || BARE_REGION_RE.test(stem)) return;
@@ -141,8 +140,6 @@
     for (const [stem, info] of Object.entries(stemAll)) {
       if (info.hkjc.size === 1 && info.fb.size === 0) {
         UNIQUE_STEM_HKJC[stem] = Array.from(info.hkjc)[0];
-      } else if (info.fb.size === 1 && info.hkjc.size === 0) {
-        UNIQUE_STEM_FB[stem] = Array.from(info.fb)[0];
       }
     }
   })();
@@ -201,9 +198,6 @@
     } else if (norm.endsWith('S')) {
       const swapH = FALLBACK_EN_RACE_BY_JP_NORM[`${norm.slice(0, -1)}H`];
       if (swapH) return swapH.replace(/\bHandicap$/, 'Stakes');
-    }
-    if (!/[SHCT賞杯盃記念特別]$/.test(norm) && UNIQUE_STEM_FB[norm]) {
-      return UNIQUE_STEM_FB[norm];
     }
     return '';
   }
@@ -1102,6 +1096,25 @@
     }
   }
 
+  function isInNonRaceColumn(el) {
+    const td = el && el.closest ? el.closest('td') : null;
+    if (!td) return false;
+    const tr = td.parentElement;
+    const table = td.closest('table');
+    if (!tr || !table) return false;
+    const colIdx = td.cellIndex;
+    const NON_RACE_HEADER_RE = /^(?:優勝馬|勝馬|勝ち馬|馬名|競走馬|1着馬|2着馬|3着馬|2着|3着|主な産駒|代表産駒|主な兄弟|主な勝馬|産駒|騎手|調教師|馬主|生産者|父|母|母父|生年|性|性別|毛色)$/;
+    for (let r = 0; r < Math.min(table.rows.length, 4); r++) {
+      const hRow = table.rows[r];
+      if (!hRow || hRow === tr) continue;
+      const cell = hRow.cells[colIdx];
+      if (!cell) continue;
+      const hText = (cell.textContent || '').replace(/\s+/g, '').trim();
+      if (NON_RACE_HEADER_RE.test(hText)) return true;
+    }
+    return false;
+  }
+
   function replaceStandaloneRaceLinks(rh2Map, urlCache, pendingFetches) {
     if (/\/rh2\.html$/i.test(location.pathname)) return;
 
@@ -1109,6 +1122,7 @@
     for (const a of links) {
       if (isNavMenuElement(a)) continue;
       if (a.dataset.hkjcDone === '1') continue;
+      if (isInNonRaceColumn(a)) continue;
 
       if (a.querySelector('br') && replaceLinkWithLineBreaks(a, rh2Map)) {
         continue;
