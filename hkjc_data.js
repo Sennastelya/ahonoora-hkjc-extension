@@ -3234,7 +3234,12 @@ window.AHONOORA_HKJC_DATA = (function () {
     "カラカミリオン3YO": "卡拉卡百萬三歲馬大賽",
     "カラカミリオン3歳": "卡拉卡百萬三歲馬大賽",
     "カラカミリオン": "卡拉卡百萬大賽",
-    "ボーンクラッシャーNZS": "紐西蘭錦標"
+    "ボーンクラッシャーNZS": "紐西蘭錦標",
+    "NZダービー": "紐西蘭打吡",
+    "NZオークス": "紐西蘭橡樹大賽",
+    "NZ2000ギニー": "紐西蘭二千堅尼",
+    "NZ1000ギニー": "紐西蘭一千堅尼",
+    "NZS": "紐西蘭錦標"
   };
 
   const FALLBACK_EN_RACE_BY_JP = {
@@ -12546,7 +12551,12 @@ window.AHONOORA_HKJC_DATA = (function () {
     "ホアキンVゴンサレス国際大賞": "Gran Premio Internacional Joaquín V. González",
     "ヘネラルベルグラーノ大賞": "Gran Premio General Belgrano",
     "7月9日大賞": "Gran Premio 9 de Julio",
-    "ブエノスアイレス州大賞": "Gran Premio Provincia de Buenos Aires"
+    "ブエノスアイレス州大賞": "Gran Premio Provincia de Buenos Aires",
+    "NZ国際S": "New Zealand International Stakes",
+    "NZインターナショナルS": "New Zealand International Stakes",
+    "NZダービートライアル": "New Zealand Derby Trial",
+    "NZC": "New Zealand Cup",
+    "ジャパン/NZ国際T": "Japan-New Zealand International Trophy"
   };
 
   return {
