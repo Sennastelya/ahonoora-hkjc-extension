@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Ahonoora 香港赛马会译名与显示优化",
-  "version": "1.0.0.44",
+  "version": "1.0.1.0",
   "description": "将优骏达的蹄迹 (ahonoora.com) 全站分级赛与片假名马场替换为HKJC官方译名（未收录回退英文或原名），并优化战绩页季军高亮与单行排版。",
   "content_scripts": [
     {

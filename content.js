@@ -706,6 +706,102 @@
     }
   }
 
+  const JP_TO_TRAD_MAP = {
+    '杯': '盃', '歳': '歲', '竜': '龍', '栄': '榮', '浜': '濱', '沢': '澤', '桜': '櫻',
+    '黒': '黑', '宝': '寶', '万': '萬', '国': '國', '広': '廣', '鉄': '鐵', '湾': '灣',
+    '総': '總', '経': '經', '産': '產', '県': '縣', '区': '區', '辺': '邊', '厳': '嚴',
+    '騨': '驒', '豊': '豐', '斎': '齋', '峡': '峽', '麦': '麥', '両': '兩', '戸': '戶',
+    '穂': '穗', '営': '營', '彦': '彥', '弥': '彌', '学': '學', '寿': '壽', '剣': '劍',
+    '奥': '奧', '摂': '攝', '芸': '藝', '実': '實', '証': '證', '変': '變', '戦': '戰',
+    '覇': '霸', '奨': '獎', '励': '勵', '歓': '歡', '会': '會', '団': '團', '体': '體',
+    '庁': '廳', '渓': '溪', '滝': '瀧', '温': '溫', '駅': '驛', '郷': '鄉', '湿': '濕',
+    '塩': '鹽', '蔵': '藏', '浅': '淺', '瀬': '瀨', '狭': '狹', '軽': '輕', '亀': '龜',
+    '桧': '檜', '芦': '蘆', '蛍': '螢', '讃': '讚', '壱': '壹', '対': '對', '隠': '隱',
+    '参': '參', '関': '關', '観': '觀', '図': '圖', '聴': '聽', '声': '聲', '昼': '晝',
+    '暁': '曉', '暦': '曆', '条': '條', '来': '來', '楽': '樂', '帰': '歸', '気': '氣',
+    '浄': '淨', '満': '滿', '済': '濟', '灯': '燈', '焼': '燒', '独': '獨', '獣': '獸',
+    '画': '畫', '発': '發', '礼': '禮', '禅': '禪', '稲': '稻', '絵': '繪', '続': '續',
+    '緑': '綠', '縁': '緣', '縄': '繩', '脳': '腦', '薬': '藥', '虫': '蟲', '装': '裝',
+    '覧': '覽', '訳': '譯', '読': '讀', '賛': '贊', '転': '轉', '酔': '醉', '釈': '釋',
+    '雑': '雜', '霊': '靈', '静': '靜', '顕': '顯', '騒': '騷', '髪': '髮', '闘': '鬥',
+    '黄': '黃', '黙': '默'
+  };
+
+  function toTradJpKanji(str) {
+    return str.replace(/./g, (ch) => JP_TO_TRAD_MAP[ch] || ch);
+  }
+
+  function resolveJpKanjiRaceFallback(jpName) {
+    if (!jpName || jpName.length > 22) return '';
+    if (!/[\u4e00-\u9faf]/.test(jpName)) return '';
+    const hw = toHalfWidth(jpName).replace(/\s+/g, '').trim();
+    if (/^(?:米|英|仏|愛|独|伊|豪|加|新|南ア|香港|澳門|マカオ|ドバイ|サウジ|カタール|韓国|シンガポール|チリ|ブラジル|アルゼンチン|ペルー|ウルグアイ|欧州|北米|南米)/.test(hw)) {
+      return '';
+    }
+    const suffixMatch = hw.match(/^(.+?)(ステークス|カップ|ハンデキャップ|ハンデ|トロフィー|オープン|記念|杯|盃|特別|賞|大賞典|優駿|王冠|S|C|H|T|OP)$/);
+    if (!suffixMatch) return '';
+    const stem = suffixMatch[1];
+    const suffix = suffixMatch[2];
+    if (!stem || !/[\u4e00-\u9faf]/.test(stem)) return '';
+    const stemCheck = stem
+      .replace(/([\u4e00-\u9faf])[ヶケノ](?=[\u4e00-\u9faf])/g, '$1')
+      .replace(/(?:テレビ|ラジオ|スポーツ|ニッカン|サンケイ|デイリー|報知|日経|日刊|ダービー|オークス|スプリント|マイル|ジュニア|クラシック|チャレンジ|ステップ|トライアル|ジャンプ|サマー|スプリング|オータム|ウィンター|ホース|ターフ|ダート)/g, '');
+    if (/[\u30A1-\u30FA\u30FD-\u30FF]/.test(stemCheck)) return '';
+    if (!/^[\u4e00-\u9faf0-9の]+$/.test(stemCheck)) return '';
+
+    const suffixMap = {
+      'S': '錦標',
+      'ステークス': '錦標',
+      'C': '盃',
+      'カップ': '盃',
+      'H': '讓賽',
+      'ハンデ': '讓賽',
+      'ハンデキャップ': '讓賽',
+      'T': '錦標',
+      'トロフィー': '錦標',
+      'OP': '公開賽',
+      'オープン': '公開賽',
+      '杯': '盃',
+      '盃': '盃',
+      '記念': '紀念',
+      '特別': '特別',
+      '賞': '賞',
+      '大賞典': '大賞典',
+      '優駿': '優駿',
+      '王冠': '王冠'
+    };
+    const mappedSuffix = suffixMap[suffix] || suffix;
+    let tradStem = stem
+      .replace(/テレビ/g, '電視台')
+      .replace(/ラジオ/g, '電台')
+      .replace(/スポーツ/g, '體育')
+      .replace(/ニッカン/g, '日刊')
+      .replace(/サンケイ/g, '產經')
+      .replace(/デイリー/g, '每日')
+      .replace(/ダービー/g, '打吡')
+      .replace(/オークス/g, '橡樹')
+      .replace(/スプリント/g, '短途')
+      .replace(/マイル/g, '一哩')
+      .replace(/ジュニア/g, '新馬')
+      .replace(/クラシック/g, '經典')
+      .replace(/チャレンジ/g, '挑戰')
+      .replace(/トライアル/g, '預賽')
+      .replace(/ジャンプ/g, '跳欄')
+      .replace(/サマー/g, '夏季')
+      .replace(/スプリング/g, '春季')
+      .replace(/オータム/g, '秋季')
+      .replace(/ウィンター/g, '冬季')
+      .replace(/ターフ/g, '草地')
+      .replace(/ダート/g, '泥地')
+      .replace(/2歳/g, '兩歲')
+      .replace(/3歳/g, '三歲')
+      .replace(/4歳/g, '四歲')
+      .replace(/の/g, '之');
+    tradStem = toTradJpKanji(tradStem);
+    const result = `${tradStem}${mappedSuffix}`;
+    return result !== jpName ? result : '';
+  }
+
   function resolveFinalRaceName(jpText, enName) {
     const hkjcFromEn = lookupHkjcByEn(enName);
     if (hkjcFromEn) return hkjcFromEn;
@@ -720,7 +816,7 @@
     const directHit = lookupHkjcByJp(trimmed) || lookupFallbackEnByJp(trimmed);
     if (directHit && directHit !== trimmed) return directHit;
     const m = trimmed.match(
-      /^(\d{4}年?\s*)?(.+?)(\s*(?:[\(（](?:G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+|L|PrH|\d+回)[\)）]|(?:\s*(?:18|19|20)\d{2}年?)|(?:\s*['’]\d{2})|(?:\d+回)|(?:\d+着)|(?:×\d+)))?$/
+      /^(\d{4}年?\s*)?(.+?)(\s*(?:[\(（](?:G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+|L|PrH|\d+回|\d+連覇|連覇)[\)）]|(?:\s*(?:18|19|20)\d{2}年?)|(?:\s*['’]\d{2})|(?:\d+回)|(?:\d+連覇|連覇)|(?:\d+着)|(?:×\d+)))?$/
     );
     if (!m) return '';
     const prefix = m[1] || '';
@@ -781,6 +877,9 @@
           }
         }
       }
+    }
+    if (!resolved) {
+      resolved = resolveJpKanjiRaceFallback(core);
     }
     if (!resolved || resolved === core) return '';
     const sepSuffix = suffix && /^\d{4}/.test(suffix.trim()) && !/^\s/.test(suffix) ? ` ${suffix}` : suffix;
@@ -1071,32 +1170,87 @@
           if (skipCols.has(c)) continue;
           const td = row.cells[c];
           if (!td || td.dataset.hkjcDone === '1') continue;
-          if (td.querySelector('table, a[href]')) continue;
+          if (td.querySelector('table')) continue;
 
-          const jpText = getTextWithoutRuby(td);
-          const maxLen = jpText && jpText.includes('、') ? 400 : 80;
+          if (td.querySelector('a[href]')) {
+            const walker = document.createTreeWalker(td, NodeFilter.SHOW_TEXT);
+            const tnodes = [];
+            let n;
+            while ((n = walker.nextNode())) {
+              const p = n.parentElement;
+              if (!p || p.closest('a[href], rt, rp, [data-hkjc-done="1"]')) continue;
+              if (n.nodeValue && JP_CHAR_RE.test(n.nodeValue)) tnodes.push(n);
+            }
+            for (const tn of tnodes) {
+              const raw = tn.nodeValue;
+              if (raw.length > 1500) continue;
+              const segs = raw.split(/([、。，,\n]+)/);
+              let changed = false;
+              const mapped = segs.map((seg, idx) => {
+                if (idx % 2 === 1) return seg;
+                const lead = seg.match(/^\s*/)[0];
+                const trail = seg.match(/\s*$/)[0];
+                const core = seg.trim();
+                if (!core || !JP_CHAR_RE.test(core)) return seg;
+                const res = translateRaceTextWithAffixes(core, '', rh2Map);
+                if (res && res !== core) {
+                  changed = true;
+                  return `${lead}${res}${trail}`;
+                }
+                return seg;
+              });
+              if (changed) {
+                tn.nodeValue = mapped.join('');
+              }
+            }
+            continue;
+          }
+
+          const hasBr = !!td.querySelector('br');
+          const jpText = hasBr
+            ? (() => {
+                const tmp = new DOMParser().parseFromString(td.innerHTML.replace(/<br\s*\/?>/gi, '\n'), 'text/html').body;
+                tmp.querySelectorAll('rt, rp').forEach((x) => x.remove());
+                return (tmp.textContent || '').trim();
+              })()
+            : getTextWithoutRuby(td);
+          const hasSep = /[、。，,\n]/.test(jpText);
+          const maxLen = hasSep ? 1500 : 80;
           if (!jpText || !JP_CHAR_RE.test(jpText) || jpText.length > maxLen) continue;
 
-          const single = translateRaceTextWithAffixes(jpText, '', rh2Map);
+          const single = !hasSep ? translateRaceTextWithAffixes(jpText, '', rh2Map) : '';
           if (single) {
             applyRaceName(td, jpText, single, '');
             td.dataset.hkjcDone = '1';
             continue;
           }
 
-          if (jpText.includes('、')) {
-            const parts = jpText.split('、');
+          if (hasSep) {
+            const segs = jpText.split(/([、。，,\n]+)/);
             let changed = false;
-            const mapped = parts.map((p) => {
-              const res = translateRaceTextWithAffixes(p.trim(), '', rh2Map);
-              if (res) {
+            const mapped = segs.map((seg, idx) => {
+              if (idx % 2 === 1) return seg;
+              const core = seg.trim();
+              if (!core || !JP_CHAR_RE.test(core)) return seg;
+              const res = translateRaceTextWithAffixes(core, '', rh2Map);
+              if (res && res !== core) {
                 changed = true;
                 return res;
               }
-              return p;
+              return seg;
             });
             if (changed) {
-              applyRaceName(td, jpText, mapped.join('、'), '');
+              if (hasBr) {
+                const lines = mapped.join('').split('\n');
+                td.textContent = '';
+                lines.forEach((line, idx) => {
+                  if (idx > 0) td.appendChild(document.createElement('br'));
+                  td.appendChild(document.createTextNode(line));
+                });
+                if (!td.title) td.title = `原日文名：${jpText}`;
+              } else {
+                applyRaceName(td, jpText, mapped.join(''), '');
+              }
               td.dataset.hkjcDone = '1';
             }
           }
@@ -1336,6 +1490,7 @@
           } else if (/^(?:グレイヴィル|グレイビル|基維爾)$/.test(origCourse)) {
             if (rNorm === 'ゴールデンスリッパー' || curText === '金拖鞋大賽') disambig = '金拖鞋大賽（南非）';
           } else if (/^(?:ケニルワース|凱尼沃斯)$/.test(origCourse)) {
+        if (/queen'?s\s*plate|クイーンズプレート|クィーンズプレート/i.test(raceKey)) return '女皇碟';
             if (rNorm === 'キングスプレート' || eNorm === 'king s plate') disambig = '國王碟';
           }
           if (disambig) {
