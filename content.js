@@ -378,16 +378,26 @@
     });
   }
 
+  function normalizeCompactCell(td) {
+    td.style.setProperty('white-space', 'nowrap', 'important');
+    td.style.setProperty('width', 'auto', 'important');
+    td.querySelectorAll('a, ruby').forEach((el) => {
+      el.style.setProperty('white-space', 'nowrap', 'important');
+    });
+  }
+
   function normalizeTableDateAndNames() {
     const tables = document.querySelectorAll('table');
     for (const table of tables) {
       let dateCols = [];
       let personCols = [];
+      let compactCols = [];
 
       for (let r = 0; r < table.rows.length; r++) {
         const row = table.rows[r];
         const rowDateCols = [];
         const rowPersonCols = [];
+        const rowCompactCols = [];
 
         Array.from(row.cells).forEach((cell, idx) => {
           const t = getTextWithoutRuby(cell).replace(/\s+/g, '');
@@ -397,18 +407,23 @@
           if (t.includes('騎手') || t.includes('調教師')) {
             rowPersonCols.push(idx);
           }
+          if (/^(着順|馬場|馬場状態|頭数|馬番|枠|枠番|人気|斤量|距離|コース|タイム|着差|格|グレード)$/.test(t)) {
+            rowCompactCols.push(idx);
+          }
         });
 
-        if (rowDateCols.length > 0 || rowPersonCols.length > 0) {
+        if (rowDateCols.length > 0 || rowPersonCols.length > 0 || rowCompactCols.length > 0) {
           dateCols = rowDateCols;
           personCols = rowPersonCols;
+          compactCols = rowCompactCols;
           table.style.setProperty('table-layout', 'auto', 'important');
           rowDateCols.forEach((i) => row.cells[i]?.style.setProperty('white-space', 'nowrap', 'important'));
           rowPersonCols.forEach((i) => row.cells[i]?.style.setProperty('white-space', 'nowrap', 'important'));
+          rowCompactCols.forEach((i) => row.cells[i]?.style.setProperty('white-space', 'nowrap', 'important'));
           continue;
         }
 
-        if (dateCols.length === 0 && personCols.length === 0) continue;
+        if (dateCols.length === 0 && personCols.length === 0 && compactCols.length === 0) continue;
 
         for (const colIdx of dateCols) {
           const td = row.cells[colIdx];
@@ -419,6 +434,11 @@
           const td = row.cells[colIdx];
           if (!td || td.colSpan > 1) continue;
           normalizePersonCell(td);
+        }
+        for (const colIdx of compactCols) {
+          const td = row.cells[colIdx];
+          if (!td || td.colSpan > 1) continue;
+          normalizeCompactCell(td);
         }
       }
     }
@@ -1279,6 +1299,20 @@
 
         const jpText = getTextWithoutRuby(targetEl);
         if (!jpText || !JP_CHAR_RE.test(jpText)) continue;
+
+        if (origCourse && /^(?:沙田|シャティン|跑馬地|ハッピーバレー|ハッピーヴァレー)$/.test(origCourse)) {
+          const hkNorm = normalizeJpRaceKey(jpText);
+          const hkLocalMap = {
+            'スプリントC': '短途錦標',
+            'クラシックマイル': '香港經典一哩賽',
+            'クラシックC': '香港經典盃'
+          };
+          if (hkLocalMap[hkNorm]) {
+            applyRaceName(targetEl, jpText, hkLocalMap[hkNorm], '');
+            targetEl.dataset.hkjcDone = '1';
+            continue;
+          }
+        }
 
         const directHkjc = lookupHkjcByJp(jpText);
         if (directHkjc) {
