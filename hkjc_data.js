@@ -711,6 +711,10 @@ window.AHONOORA_HKJC_DATA = (function () {
     "スクルテS(決勝戦)": "Schulte Stakes (Run-off)",
     "バーデン大賞(優勝戦)": "Grosser Preis von Baden (Run-off)",
     "ニューカッスル&ゴスフォースパーク": "Newcastle & Gosforth Park",
+    "リヴァプール": "Liverpool",
+    "リバプール": "Liverpool",
+    "ガトウィック": "Gatwick",
+    "トレンブレ": "Le Tremblay"
   };
 
   const HKJC_RACE_BY_EN = {
@@ -3239,7 +3243,12 @@ window.AHONOORA_HKJC_DATA = (function () {
     "NZオークス": "紐西蘭橡樹大賽",
     "NZ2000ギニー": "紐西蘭二千堅尼",
     "NZ1000ギニー": "紐西蘭一千堅尼",
-    "NZS": "紐西蘭錦標"
+    "NZS": "紐西蘭錦標",
+    "エボアH": "伊波讓賽",
+    "グリーンハムS": "格拉咸錦標",
+    "バーレスフォードS": "貝爾斯福錦標",
+    "コーチングクラブアメリカンオークス": "美國橡樹大賽",
+    "ユナイテッドネイションズH": "聯合國錦標"
   };
 
   const FALLBACK_EN_RACE_BY_JP = {
@@ -12556,7 +12565,62 @@ window.AHONOORA_HKJC_DATA = (function () {
     "NZインターナショナルS": "New Zealand International Stakes",
     "NZダービートライアル": "New Zealand Derby Trial",
     "NZC": "New Zealand Cup",
-    "ジャパン/NZ国際T": "Japan-New Zealand International Trophy"
+    "ジャパン/NZ国際T": "Japan-New Zealand International Trophy",
+    "ロンデスボロープレート": "Londesborough Plate",
+    "アドルストンプレート": "Addlestone Plate",
+    "ニューベリーサマーC": "Newbury Summer Cup",
+    "ウォーレンヒルH": "Warren Hill Handicap",
+    "ミルデンホールS": "Mildenhall Stakes",
+    "ベスボローS": "Bessborough Stakes",
+    "ケンプトンパークグレートジュビリーH": "Kempton Park Great Jubilee Handicap",
+    "ケンプトンパークジュビリーH": "Kempton Park Jubilee Handicap",
+    "シザレウィッチH": "Cesarewitch Handicap",
+    "リンカンシャーH": "Lincolnshire Handicap",
+    "ラヴァンS": "Lavant Stakes",
+    "グレートエボアH": "Great Ebor Handicap",
+    "グレートランカシャープロデュースS": "Great Lancashire Produce Stakes",
+    "グレートフールS": "Great Foal Stakes",
+    "ホップフルS": "Hopeful Stakes",
+    "ラウスプレート": "Rous Plate",
+    "リッチモンドプレート": "Richmond Plate",
+    "サンダウンパークプロデュースS": "Sandown Park Produce Stakes",
+    "アスコットビエニアルS": "Ascot Biennial Stakes",
+    "アスコットトリエニアルS": "Ascot Triennial Stakes",
+    "グッドウッドトリエニアルS": "Goodwood Triennial Stakes",
+    "ニューマーケットビエニアルS": "Newmarket Biennial Stakes",
+    "ニューマーケットトリエニアルS": "Newmarket Triennial Stakes",
+    "ニューマーケットオータムH": "Newmarket Autumn Handicap",
+    "ニューベリーサマーH": "Newbury Summer Handicap",
+    "ニューベリースプリングH": "Newbury Spring Handicap",
+    "チェスターフィールドプレート": "Chesterfield Plate",
+    "フィッツウィリアムS": "Fitzwilliam Stakes",
+    "ラトランドH": "Rutland Handicap",
+    "ボスコウェンS": "Boscawen Stakes",
+    "ブレットビーS": "Bretby Stakes",
+    "チェヴリーパークプレート": "Cheveley Park Plate",
+    "クリテリオンプレート": "Criterion Plate",
+    "フェニックスパークプレート": "Phoenix Park Plate",
+    "ハードウィックプレート": "Hardwicke Plate",
+    "ハーストパークプレート": "Hurst Park Plate",
+    "マンチェスターウィットサンタイドプレート": "Manchester Whitsuntide Plate",
+    "ノーサンプトンシャーS": "Northamptonshire Stakes",
+    "ポートランドプレート": "Portland Plate",
+    "クイーンズスタンドプレート": "Queen's Stand Plate",
+    "タッターソールズセールS": "Tattersalls Sale Stakes",
+    "プリマローズS": "Primrose Stakes",
+    "ハムプロデュースS": "Ham Produce Stakes",
+    "ナショナルプロデュースS": "National Produce Stakes",
+    "サンダウンダービートライアル": "Sandown Derby Trial",
+    "リングフィールドオークストライアル": "Lingfield Oaks Trial",
+    "ベルモントフューチュリティ": "Belmont Futurity",
+    "ベルモントフューチュリティS": "Belmont Futurity Stakes",
+    "トボガンH": "Toboggan Handicap",
+    "ディキシーH": "Dixie Handicap",
+    "スターズ＆ストライプスH": "Stars and Stripes Handicap",
+    "ナラガンセットスペシャル": "Narragansett Special",
+    "ベルデイムS": "Beldame Stakes",
+    "エクセルシオールH": "Excelsior Handicap",
+    "パームビーチH": "Palm Beach Handicap"
   };
 
   return {
