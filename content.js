@@ -118,6 +118,35 @@
     FALLBACK_EN_RACE_BY_JP_NORM[normalizeJpRaceKey(jp)] = en;
   }
 
+  const UNIQUE_STEM_HKJC = {};
+  const UNIQUE_STEM_FB = {};
+  (function buildUniqueStemMaps() {
+    const BARE_REGION_RE = /^(?:アメリカ|イギリス|フランス|ドイツ|イタリア|オーストラリア|カナダ|アイルランド|ニュージーランド|ドバイ|サウジ|シンガポール|ジャパン|ホンコン|マカオ|アルゼンチン|ブラジル|チリ|ペルー|ウルグアイ|南アフリカ|ヨーロッパ|ケンタッキー|ニューヨーク|カリフォルニア|フロリダ|エクリプス)$/;
+    const stemAll = {};
+    function reg(k, val, isHkjc) {
+      const m = k.match(/^(.+?)(S|H|C|T|賞|大賞)$/);
+      if (!m) return;
+      const stem = m[1];
+      if (stem.length < 4 || BARE_REGION_RE.test(stem)) return;
+      if (!stemAll[stem]) stemAll[stem] = { hkjc: new Set(), fb: new Set() };
+      if (isHkjc) stemAll[stem].hkjc.add(val);
+      else stemAll[stem].fb.add(val);
+    }
+    for (const [k, v] of Object.entries(HKJC_RACE_BY_JP_NORM)) {
+      reg(normalizeJpRaceKey(k), v, true);
+    }
+    for (const [k, v] of Object.entries(FALLBACK_EN_RACE_BY_JP_NORM)) {
+      reg(normalizeJpRaceKey(k), v, false);
+    }
+    for (const [stem, info] of Object.entries(stemAll)) {
+      if (info.hkjc.size === 1 && info.fb.size === 0) {
+        UNIQUE_STEM_HKJC[stem] = Array.from(info.hkjc)[0];
+      } else if (info.fb.size === 1 && info.hkjc.size === 0) {
+        UNIQUE_STEM_FB[stem] = Array.from(info.fb)[0];
+      }
+    }
+  })();
+
   function lookupHkjcByJp(jpName) {
     if (!jpName) return '';
     const divMatch = jpName.match(/^(.+?)[（(]分割(\d+)[）)]$/);
@@ -134,6 +163,10 @@
     } else if (norm.endsWith('S')) {
       const swapH = HKJC_RACE_BY_JP_NORM[`${norm.slice(0, -1)}H`];
       if (swapH) return swapH;
+    }
+
+    if (!/[SHCT賞杯盃記念特別]$/.test(norm) && UNIQUE_STEM_HKJC[norm]) {
+      return UNIQUE_STEM_HKJC[norm];
     }
 
     const parenMatch = jpName.match(/^([^（(]+)[（(]([^）)]+)[）)]$/);
@@ -168,6 +201,9 @@
     } else if (norm.endsWith('S')) {
       const swapH = FALLBACK_EN_RACE_BY_JP_NORM[`${norm.slice(0, -1)}H`];
       if (swapH) return swapH.replace(/\bHandicap$/, 'Stakes');
+    }
+    if (!/[SHCT賞杯盃記念特別]$/.test(norm) && UNIQUE_STEM_FB[norm]) {
+      return UNIQUE_STEM_FB[norm];
     }
     return '';
   }
