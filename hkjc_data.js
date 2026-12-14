@@ -1800,6 +1800,7 @@ window.AHONOORA_HKJC_DATA = (function () {
     "hong kong macau trophy": "港澳盃",
     "hong kong jockey club stakes": "香港賽馬會錦標",
     "hong kong jockey club plate": "香港賽馬會碟",
+    "kennedy champions mile": "澳洲冠軍一哩錦標",
   };
 
   const HKJC_RACE_BY_JP = {
@@ -3384,6 +3385,7 @@ window.AHONOORA_HKJC_DATA = (function () {
     "香港マカオT": "港澳盃",
     "香港ジョッキークラブS": "香港賽馬會錦標",
     "香港ジョッキークラブプレート": "香港賽馬會碟",
+    "ケネディチャンピオンズマイル": "澳洲冠軍一哩錦標",
   };
 
   const FALLBACK_EN_RACE_BY_JP = {
@@ -4193,7 +4195,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'エクスプレスウェイS': 'Expressway Stakes',
     'エキスプレスウェイS': 'Expressway Stakes',
     'トリスタークS': 'Tristarc Stakes',
-    'ケネディチャンピオンズマイル': 'Champions Mile',
     'ケネディマイル': 'Kennedy Mile',
     'メルセデスクラシック': 'Mercedes Classic',
     'ADホリンデールC': 'A.D. Hollindale Cup',

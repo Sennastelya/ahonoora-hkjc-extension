@@ -697,6 +697,7 @@
 
   function applyRaceName(targetEl, originalJp, finalName, enHint) {
     if (!finalName || !targetEl) return;
+    if (!targetEl.dataset.origJp) targetEl.dataset.origJp = originalJp;
     targetEl.textContent = finalName;
     if (!targetEl.title) {
       targetEl.title = enHint && enHint !== finalName
@@ -1295,24 +1296,41 @@
 
         const link = td.querySelector('a[href]');
         const targetEl = link || td;
-        if (targetEl.dataset.hkjcDone === '1') continue;
-
-        const jpText = getTextWithoutRuby(targetEl);
-        if (!jpText || !JP_CHAR_RE.test(jpText)) continue;
+        const curText = getTextWithoutRuby(targetEl);
+        const rawJp = targetEl.dataset.origJp || curText;
 
         if (origCourse && /^(?:沙田|シャティン|跑馬地|ハッピーバレー|ハッピーヴァレー)$/.test(origCourse)) {
-          const hkNorm = normalizeJpRaceKey(jpText);
+          const hkNorm = normalizeJpRaceKey(rawJp);
           const hkLocalMap = {
             'スプリントC': '短途錦標',
             'クラシックマイル': '香港經典一哩賽',
             'クラシックC': '香港經典盃'
           };
           if (hkLocalMap[hkNorm]) {
-            applyRaceName(targetEl, jpText, hkLocalMap[hkNorm], '');
+            applyRaceName(targetEl, rawJp, hkLocalMap[hkNorm], '');
             targetEl.dataset.hkjcDone = '1';
             continue;
           }
         }
+
+        if (origCourse && /^(?:フレミントン|費明頓)$/.test(origCourse)) {
+          const flNorm = normalizeJpRaceKey(rawJp);
+          if (
+            flNorm === 'チャンピオンズマイル' ||
+            flNorm === 'ケネディチャンピオンズマイル' ||
+            normalizeEnRaceKey(curText) === 'champions mile' ||
+            curText === '冠軍一哩賽'
+          ) {
+            applyRaceName(targetEl, rawJp, '澳洲冠軍一哩錦標', 'Champions Mile');
+            targetEl.dataset.hkjcDone = '1';
+            continue;
+          }
+        }
+
+        if (targetEl.dataset.hkjcDone === '1') continue;
+
+        const jpText = curText;
+        if (!jpText || !JP_CHAR_RE.test(jpText)) continue;
 
         const directHkjc = lookupHkjcByJp(jpText);
         if (directHkjc) {
