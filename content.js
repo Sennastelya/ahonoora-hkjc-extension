@@ -62,6 +62,8 @@
       .replace(/ハンデキャップ$/i, 'H')
       .replace(/ハンデ$/i, 'H')
       .replace(/トロフィー$/i, 'T')
+      .replace(/金[杯盃]/g, 'ゴールドC')
+      .replace(/銀[杯盃]/g, 'シルバーC')
       .replace(/メモリアル/g, '記念')
       .replace(/Ⅰ/g, '1')
       .replace(/Ⅱ/g, '2')
