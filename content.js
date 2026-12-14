@@ -1299,29 +1299,47 @@
         const curText = getTextWithoutRuby(targetEl);
         const rawJp = targetEl.dataset.origJp || curText;
 
-        if (origCourse && /^(?:沙田|シャティン|跑馬地|ハッピーバレー|ハッピーヴァレー)$/.test(origCourse)) {
-          const hkNorm = normalizeJpRaceKey(rawJp);
-          const hkLocalMap = {
-            'スプリントC': '短途錦標',
-            'クラシックマイル': '香港經典一哩賽',
-            'クラシックC': '香港經典盃'
-          };
-          if (hkLocalMap[hkNorm]) {
-            applyRaceName(targetEl, rawJp, hkLocalMap[hkNorm], '');
-            targetEl.dataset.hkjcDone = '1';
-            continue;
+        if (origCourse) {
+          const rNorm = normalizeJpRaceKey(rawJp);
+          const eNorm = normalizeEnRaceKey(curText);
+          let disambig = '';
+          if (/^(?:沙田|シャティン|跑馬地|ハッピーバレー|ハッピーヴァレー)$/.test(origCourse)) {
+            if (rNorm === 'スプリントC') disambig = '短途錦標';
+            else if (rNorm === 'クラシックマイル') disambig = '香港經典一哩賽';
+            else if (rNorm === 'クラシックC') disambig = '香港經典盃';
+            else if (rNorm === 'スチュワーズC') disambig = '董事盃';
+            else if (rNorm === 'チャンピオンズマイル') disambig = '冠軍一哩賽';
+          } else if (/^(?:フレミントン|費明頓)$/.test(origCourse)) {
+            if (rNorm === 'チャンピオンズマイル' || rNorm === 'ケネディチャンピオンズマイル' || eNorm === 'champions mile' || curText === '冠軍一哩賽') disambig = '澳洲冠軍一哩錦標';
+            else if (rNorm === 'チャンピオンズスプリント' || rNorm === 'チャンピオンズスプリントS' || eNorm === 'champions sprint' || curText === '英國冠軍短途錦標' || curText === '冠軍短途錦標') disambig = '澳洲冠軍短途錦標';
+            else if (rNorm === 'チャンピオンズS' || eNorm === 'champions stakes') disambig = '澳洲冠軍錦標';
+            else if (rNorm === 'オークス' || curText === '日本橡樹大賽') disambig = '維多利亞賽馬會橡樹大賽';
+          } else if (/^(?:アスコット|雅士谷)$/.test(origCourse)) {
+            if (rNorm === 'チャンピオンズスプリント' || rNorm === 'チャンピオンズスプリントS' || curText === 'VRC冠軍短途錦標' || curText === '冠軍短途錦標') disambig = '英國冠軍短途錦標';
+            else if (rNorm === 'チャンピオンS') disambig = '英國冠軍錦標';
+            else if (rNorm === 'ゴールドC' || eNorm === 'gold cup') disambig = '雅士谷金盃';
+            else if (rNorm === 'キングチャールズ3世S' || rNorm === 'キングチャールズ3S') disambig = '英皇查理斯三世錦標';
+          } else if (/^(?:ランドウィック|蘭域)$/.test(origCourse)) {
+            if (rNorm === 'キングチャールズ3世S' || rNorm === 'キングチャールズ3S' || curText === '英皇查理斯三世錦標') disambig = '英皇查理斯三世錦標（澳）';
+          } else if (/^(?:レパーズタウン|李奧帕)$/.test(origCourse)) {
+            if (rNorm === 'チャンピオンS' || curText === '英國冠軍錦標') disambig = '愛爾蘭冠軍錦標';
+          } else if (/^(?:カラ|卻拉)$/.test(origCourse)) {
+            if (rNorm === 'インターナショナルS' || curText === '國際錦標') disambig = '愛爾蘭國際錦標';
+          } else if (/^(?:グッドウッド|古活)$/.test(origCourse)) {
+            if (rNorm === 'スチュワーズC' || curText === '董事盃') disambig = '董事盃（英）';
+          } else if (/^(?:サラトガ|沙拉托加)$/.test(origCourse)) {
+            if (rNorm === 'ホープフルS' || rNorm === 'ホップフルS' || curText === '希望錦標') disambig = '希望錦標（美）';
+          } else if (/^(?:キーンランド|堅蘭)$/.test(origCourse)) {
+            if (rNorm === 'フェニックスS' || curText === '鳳凰錦標') disambig = '鳳凰錦標（美）';
+          } else if (/^(?:オークローンパーク|奧克朗園)$/.test(origCourse)) {
+            if (rNorm === 'ファンタジーS' || curText === '幻想錦標') disambig = '幻想錦標（美）';
+          } else if (/^(?:グレイヴィル|グレイビル|基維爾)$/.test(origCourse)) {
+            if (rNorm === 'ゴールデンスリッパー' || curText === '金拖鞋大賽') disambig = '金拖鞋大賽（南非）';
+          } else if (/^(?:ケニルワース|凱尼沃斯)$/.test(origCourse)) {
+            if (rNorm === 'キングスプレート' || eNorm === 'king s plate') disambig = '國王碟';
           }
-        }
-
-        if (origCourse && /^(?:フレミントン|費明頓)$/.test(origCourse)) {
-          const flNorm = normalizeJpRaceKey(rawJp);
-          if (
-            flNorm === 'チャンピオンズマイル' ||
-            flNorm === 'ケネディチャンピオンズマイル' ||
-            normalizeEnRaceKey(curText) === 'champions mile' ||
-            curText === '冠軍一哩賽'
-          ) {
-            applyRaceName(targetEl, rawJp, '澳洲冠軍一哩錦標', 'Champions Mile');
+          if (disambig) {
+            applyRaceName(targetEl, rawJp, disambig, '');
             targetEl.dataset.hkjcDone = '1';
             continue;
           }
