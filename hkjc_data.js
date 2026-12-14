@@ -1759,7 +1759,7 @@ window.AHONOORA_HKJC_DATA = (function () {
     "summer champion": "夏季冠軍賽",
     "oval sprint": "橢圓短途錦標",
     "hyogo junior grand prix": "兵庫青年大獎賽",
-    "antares stakes": "心宿二錦標",
+    "antares stakes": "天蠍錦標",
     "leopard stakes": "獵豹錦標",
     "garnet stakes": "石榴石錦標",
     "hyacinth stakes": "風信子錦標",
@@ -1778,7 +1778,9 @@ window.AHONOORA_HKJC_DATA = (function () {
     "the telegraph": "電報錦標",
     "telegraph stakes": "電報錦標",
     "telegraph handicap": "電報錦標",
-    "brazilian oaks": "巴西橡樹大賽"
+    "brazilian oaks": "巴西橡樹大賽",
+    "hyogo championship": "兵庫冠軍錦標",
+    "kurofune sho": "黑船賞"
   };
 
   const HKJC_RACE_BY_JP = {
@@ -3302,7 +3304,7 @@ window.AHONOORA_HKJC_DATA = (function () {
     "オーバルスプリント": "橢圓短途錦標",
     "テレ玉杯オーバルスプリント": "橢圓短途錦標",
     "兵庫ジュニアグランプリ": "兵庫青年大獎賽",
-    "アンタレスS": "心宿二錦標",
+    "アンタレスS": "天蠍錦標",
     "レパードS": "獵豹錦標",
     "ガーネットS": "石榴石錦標",
     "ヒヤシンスS": "風信子錦標",
@@ -3323,7 +3325,8 @@ window.AHONOORA_HKJC_DATA = (function () {
     "テレグラフS": "電報錦標",
     "テレグラフH": "電報錦標",
     "SAギニー": "南非堅尼",
-    "ARCレイルウェイS": "火車路錦標"
+    "ARCレイルウェイS": "火車路錦標",
+    "兵庫チャンピオンシップ": "兵庫冠軍錦標"
   };
 
   const FALLBACK_EN_RACE_BY_JP = {
@@ -3573,7 +3576,6 @@ window.AHONOORA_HKJC_DATA = (function () {
     'ダイオライト記念': 'Diolite Kinen',
     'マーキュリーC': 'Mercury Cup',
     'エンプレス杯': 'Empress Hai',
-    '兵庫チャンピオンシップ': 'Hyogo Championship',
     'エーデルワイス賞': 'Edelweiss Sho',
     'スパーキングレディーC': 'Sparking Lady Cup',
     'スパーキングレディーカップ': 'Sparking Lady Cup',
