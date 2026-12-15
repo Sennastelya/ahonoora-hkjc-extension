@@ -3860,7 +3860,8 @@
   "ワールドスーパージョッキーズシリーズ": "世界超級騎師大賽",
   "アジアマイルチャレンジ": "亞洲一哩挑戰賽",
   "グローバルスプリントチャレンジ": "世界短途挑戰賽",
-  "アベイドロンシャン": "隆尚教堂大賽"
+  "アベイドロンシャン": "隆尚教堂大賽",
+  "NZレイルウェイS": "火車路錦標"
 };
   const FALLBACK_EN_RACE_BY_JP = {
   "ビホルダーマイルS": "Beholder Mile Stakes",
@@ -5066,7 +5067,6 @@
   "ベッドオロージズＨ": "Bed o' Roses Handicap",
   "パロマーＨ": "Palomar Handicap",
   "ダリュー賞": "Prix Daru",
-  "ジャパン/ＮＺインターナショナル": "Japan/New Zealand International Trophy",
   "ＮＺインターナショナルＳ": "New Zealand International Stakes",
   "クイーンシャーロットＳ": "Queen Charlotte Stakes",
   "クイーンシャーロットＨ": "Queen Charlotte Handicap",
@@ -12010,7 +12010,6 @@
   "マルコムファッジナショナルトライアルＨチェイス": "Malcolm Fudge National Trial Handicap Chase",
   "マルタンヴァスト賞": "Prix Martinvast",
   "マントンプレート": "Manton Plate",
-  "ミシガン1 1/16マイルＨ": "Michigan 1 1/16 Mile Handicap",
   "ミスティアイルＨ": "Misty Isle Handicap",
   "ムールトンＳ": "Moulton Stakes",
   "メリーランドフューチュリティ": "Maryland Futurity",
@@ -13919,7 +13918,17 @@
   "ブラックキャビアライトニング": "Black Caviar Lightning",
   "ブラックキャビアライトニングＳ": "Black Caviar Lightning",
   "bet365マイルS": "bet365 Mile",
-  "ケネディチャンピオンズマイル": "Kennedy Champions Mile"
+  "ケネディチャンピオンズマイル": "Kennedy Champions Mile",
+  "NZダイヤモンドS": "Diamond Stakes (NZ)",
+  "ルーキーズサマーC": "Rookies Summer Cup",
+  "ネクストスター東日本": "Next Star Higashi-Nihon",
+  "ジェムストーン賞": "Gemstone Sho",
+  "若潮スプリント": "Wakashio Sprint",
+  "姫路チャレンジC": "Himeji Challenge Cup",
+  "浦和ゴールドC": "Urawa Gold Cup",
+  "ホウセント記念": "Hosento Kinen",
+  "フジビュースタンドS": "Fuji View Stand Stakes",
+  "新春ペガサスC": "Shinshun Pegasus Cup"
 };
   window.AHONOORA_HKJC_DATA = {
     JP_COURSES,

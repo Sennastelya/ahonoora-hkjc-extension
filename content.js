@@ -45,38 +45,27 @@
     return (body.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
+  const KANA_ORTHO_MAP = {
+    'ヴァ': 'バ', 'ヴィ': 'ビ', 'ヴェ': 'ベ', 'ヴォ': 'ボ', 'ヴ': 'ブ',
+    'ウィ': 'ウイ', 'ウェ': 'ウエ', 'ウォ': 'ウオ',
+    'クィ': 'クイ', 'クェ': 'クエ', 'クォ': 'クオ', 'クァ': 'クア',
+    'グィ': 'グイ', 'グェ': 'グエ', 'グァ': 'グア',
+    'ファ': 'フア', 'フィ': 'フイ', 'フェ': 'フエ', 'フォ': 'フオ',
+    'シェ': 'シエ', 'ジェ': 'ジエ', 'チェ': 'チエ',
+    'ティ': 'テイ', 'デュ': 'デユ', 'テュ': 'テユ',
+    'ツァ': 'ツア', 'ツィ': 'ツイ', 'ツェ': 'ツエ', 'ツォ': 'ツオ'
+  };
+  const KANA_ORTHO_RE = /ヴァ|ヴィ|ヴェ|ヴォ|ヴ|ウィ|ウェ|ウォ|クィ|クェ|クォ|クァ|グィ|グェ|グァ|ファ|フィ|フェ|フォ|シェ|ジェ|チェ|ティ|デュ|テュ|ツァ|ツィ|ツェ|ツォ/g;
+
   function normalizeKanaOrthography(str) {
-    return str
-      .replace(/ヴァ/g, 'バ')
-      .replace(/ヴィ/g, 'ビ')
-      .replace(/ヴェ/g, 'ベ')
-      .replace(/ヴォ/g, 'ボ')
-      .replace(/ヴ/g, 'ブ')
-      .replace(/ウィ/g, 'ウイ')
-      .replace(/ウェ/g, 'ウエ')
-      .replace(/ウォ/g, 'ウオ')
-      .replace(/クィ/g, 'クイ')
-      .replace(/クェ/g, 'クエ')
-      .replace(/クォ/g, 'クオ')
-      .replace(/クァ/g, 'クア')
-      .replace(/グィ/g, 'グイ')
-      .replace(/グェ/g, 'グエ')
-      .replace(/グァ/g, 'グア')
-      .replace(/ファ/g, 'フア')
-      .replace(/フィ/g, 'フイ')
-      .replace(/フェ/g, 'フエ')
-      .replace(/フォ/g, 'フオ')
-      .replace(/シェ/g, 'シエ')
-      .replace(/ジェ/g, 'ジエ')
-      .replace(/チェ/g, 'チエ')
-      .replace(/ティ/g, 'テイ')
-      .replace(/デュ/g, 'デユ')
-      .replace(/テュ/g, 'テユ')
-      .replace(/ツァ/g, 'ツア')
-      .replace(/ツィ/g, 'ツイ')
-      .replace(/ツェ/g, 'ツエ')
-      .replace(/ツォ/g, 'ツオ');
+    return str.replace(KANA_ORTHO_RE, (m) => KANA_ORTHO_MAP[m]);
   }
+
+  const ROMAN_NUM_MAP = {
+    'Ⅰ': '1', 'Ⅱ': '2', 'Ⅲ': '3', 'Ⅳ': '4', 'Ⅴ': '5',
+    'Ⅵ': '6', 'Ⅶ': '7', 'Ⅷ': '8', 'Ⅸ': '9', 'Ⅹ': '10'
+  };
+  const ASCII_ROMAN_MAP = { VIII: '8', VII: '7', VI: '6', IV: '4', III: '3', II: '2' };
 
   function normalizeJpRaceKey(name) {
     return normalizeKanaOrthography(
@@ -84,57 +73,40 @@
         .replace(/\s+/g, '')
         .replace(/[・･＝='’]/g, '')
         .replace(/[―－—‐]/g, 'ー')
+        .replace(/ブリーダーズ(?:カップ|C)/gi, 'BC')
+        .replace(/ステ[ーイ]クス$/i, 'S')
+        .replace(/カップ$/i, 'C')
+        .replace(/ハン(?:ディ|デ)(?:キャップ)?$/i, 'H')
+        .replace(/トロフィー$/i, 'T')
+        .replace(/ギニーズ$/i, 'ギニー')
     )
-      .replace(/ブリーダーズ(?:カップ|C)/gi, 'BC')
-      .replace(/ステ[ーイ]クス$/i, 'S')
-      .replace(/カップ$/i, 'C')
-      .replace(/ハン(?:ディ|デ)(?:キャップ)?$/i, 'H')
-      .replace(/トロフィー$/i, 'T')
-      .replace(/ギニーズ$/i, 'ギニー')
       .replace(/(.+)金[杯盃]$/g, '$1ゴールドC')
       .replace(/(.+)銀[杯盃]$/g, '$1シルバーC')
       .replace(/メモリアル/g, '記念')
       .replace(/ジュ[ブベ]ナイル/g, 'ジュベナイル')
       .replace(/チャンピオンシップス$/g, 'チャンピオンシップ')
-      .replace(/Ⅰ/g, '1')
-      .replace(/Ⅱ/g, '2')
-      .replace(/Ⅲ/g, '3')
-      .replace(/Ⅳ/g, '4')
-      .replace(/Ⅴ/g, '5')
-      .replace(/Ⅵ/g, '6')
-      .replace(/Ⅶ/g, '7')
-      .replace(/Ⅷ/g, '8')
-      .replace(/Ⅸ/g, '9')
-      .replace(/Ⅹ/g, '10')
-      .replace(/(?<![A-Za-z])VIII(?![A-Za-z])/g, '8')
-      .replace(/(?<![A-Za-z])VII(?![A-Za-z])/g, '7')
-      .replace(/(?<![A-Za-z])VI(?![A-Za-z])/g, '6')
-      .replace(/(?<![A-Za-z])IV(?![A-Za-z])/g, '4')
-      .replace(/(?<![A-Za-z])III(?![A-Za-z])/g, '3')
-      .replace(/(?<![A-Za-z])II(?![A-Za-z])/g, '2')
+      .replace(/[Ⅰ-Ⅹ]/g, (m) => ROMAN_NUM_MAP[m])
+      .replace(/(?<![A-Za-z])(VIII|VII|VI|IV|III|II)(?![A-Za-z])/g, (m) => ASCII_ROMAN_MAP[m])
       .replace(/(\d+)世/g, '$1')
       .toUpperCase();
   }
 
-  function normalizeJpRaceFuzzy(name) {
-    return normalizeJpRaceKey(name)
-      .replace(/ー/g, '')
-      .replace(/ッ/g, '')
+  function toFuzzyKey(normKey) {
+    return normKey
+      .replace(/[ーッ]/g, '')
       .replace(/([エケゲセゼテデネヘベペメレ])イ/g, '$1')
       .replace(/([オコゴソゾトドノホボポモヨロ])ウ/g, '$1');
+  }
+
+  function normalizeJpRaceFuzzy(name) {
+    return toFuzzyKey(normalizeJpRaceKey(name));
   }
 
   function normalizeEnRaceKey(name) {
     return toHalfWidth(name)
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
-      .replace(/Ⅰ/g, 'i')
-      .replace(/Ⅱ/g, 'ii')
-      .replace(/Ⅲ/g, 'iii')
-      .replace(/Ⅳ/g, 'iv')
-      .replace(/Ⅴ/g, 'v')
-      .replace(/Ⅵ/g, 'vi')
-      .replace(/Ⅶ/g, 'vii')
+      .replace(/[Ⅰ-Ⅶ]/g, (m) => ({ 'Ⅰ': 'i', 'Ⅱ': 'ii', 'Ⅲ': 'iii', 'Ⅳ': 'iv', 'Ⅴ': 'v', 'Ⅵ': 'vi', 'Ⅶ': 'vii' }[m]))
       .toLowerCase()
       .replace(/['’&.,\-()\/]/g, ' ')
       .replace(/\s+/g, ' ')
@@ -151,139 +123,148 @@
   }
 
   function normalizeCourseFuzzy(name) {
-    return normalizeCourseKey(name)
-      .replace(/ー/g, '')
-      .replace(/ッ/g, '')
-      .replace(/([エケゲセゼテデネヘベペメレ])イ/g, '$1')
-      .replace(/([オコゴソゾトドノホボポモヨロ])ウ/g, '$1');
+    return toFuzzyKey(normalizeCourseKey(name));
   }
 
   function titleCase(str) {
     return str.replace(/\b([a-z])/g, (m, c) => c.toUpperCase());
   }
 
-  const HKJC_COURSE_MAP_NORM = {};
-  for (const [k, v] of Object.entries(HKJC_COURSE_MAP)) {
-    HKJC_COURSE_MAP_NORM[k] = v;
-    HKJC_COURSE_MAP_NORM[normalizeCourseKey(k)] = v;
+  function buildExclusiveFuzzyMaps(hkjcEntries, fallbackEntries) {
+    const all = Object.create(null);
+    for (const [normKey, val] of hkjcEntries) {
+      const fk = toFuzzyKey(normKey);
+      let info = all[fk];
+      if (!info) info = all[fk] = { h: new Set(), f: new Set() };
+      info.h.add(val);
+    }
+    for (const [normKey, val] of fallbackEntries) {
+      const fk = toFuzzyKey(normKey);
+      let info = all[fk];
+      if (!info) info = all[fk] = { h: new Set(), f: new Set() };
+      info.f.add(val);
+    }
+    const hkjcFuzzy = Object.create(null);
+    const fbFuzzy = Object.create(null);
+    for (const [fk, info] of Object.entries(all)) {
+      if (info.h.size === 1 && info.f.size === 0) {
+        hkjcFuzzy[fk] = info.h.values().next().value;
+      } else if (info.h.size === 0 && info.f.size === 1) {
+        fbFuzzy[fk] = info.f.values().next().value;
+      }
+    }
+    return { hkjcFuzzy, fbFuzzy };
   }
-  const FALLBACK_EN_COURSE_MAP_NORM = {};
-  for (const [k, v] of Object.entries(FALLBACK_EN_COURSE_MAP)) {
-    FALLBACK_EN_COURSE_MAP_NORM[k] = v;
-    FALLBACK_EN_COURSE_MAP_NORM[normalizeCourseKey(k)] = v;
-  }
-  const HKJC_COURSE_MAP_FUZZY = {};
-  const FALLBACK_EN_COURSE_MAP_FUZZY = {};
-  (function buildFuzzyCourseMaps() {
-    const all = {};
+
+  let courseIndexCache = null;
+  function getCourseIndexes() {
+    if (courseIndexCache) return courseIndexCache;
+    const hkjcNorm = Object.create(null);
+    const fbNorm = Object.create(null);
+    const hkjcPairs = [];
+    const fbPairs = [];
     for (const [k, v] of Object.entries(HKJC_COURSE_MAP)) {
-      const fk = normalizeCourseFuzzy(k);
-      if (!all[fk]) all[fk] = { h: new Set(), f: new Set() };
-      all[fk].h.add(v);
+      const nk = normalizeCourseKey(k);
+      hkjcNorm[k] = v;
+      hkjcNorm[nk] = v;
+      hkjcPairs.push([nk, v]);
     }
     for (const [k, v] of Object.entries(FALLBACK_EN_COURSE_MAP)) {
-      const fk = normalizeCourseFuzzy(k);
-      if (!all[fk]) all[fk] = { h: new Set(), f: new Set() };
-      all[fk].f.add(v);
+      const nk = normalizeCourseKey(k);
+      fbNorm[k] = v;
+      fbNorm[nk] = v;
+      fbPairs.push([nk, v]);
     }
-    for (const [fk, info] of Object.entries(all)) {
-      if (info.h.size === 1 && info.f.size === 0) {
-        HKJC_COURSE_MAP_FUZZY[fk] = Array.from(info.h)[0];
-      } else if (info.h.size === 0 && info.f.size === 1) {
-        FALLBACK_EN_COURSE_MAP_FUZZY[fk] = Array.from(info.f)[0];
-      }
-    }
-  })();
-
-  const HKJC_RACE_BY_JP_NORM = {};
-  for (const [jp, hkjc] of Object.entries(DATA.HKJC_RACE_BY_JP)) {
-    HKJC_RACE_BY_JP_NORM[jp] = hkjc;
-    HKJC_RACE_BY_JP_NORM[normalizeJpRaceKey(jp)] = hkjc;
+    const { hkjcFuzzy, fbFuzzy } = buildExclusiveFuzzyMaps(hkjcPairs, fbPairs);
+    courseIndexCache = { hkjcNorm, fbNorm, hkjcFuzzy, fbFuzzy };
+    return courseIndexCache;
   }
-  const FALLBACK_EN_RACE_BY_JP_NORM = {};
-  for (const [jp, en] of Object.entries(DATA.FALLBACK_EN_RACE_BY_JP || {})) {
-    FALLBACK_EN_RACE_BY_JP_NORM[jp] = en;
-    FALLBACK_EN_RACE_BY_JP_NORM[normalizeJpRaceKey(jp)] = en;
-  }
-  const HKJC_RACE_BY_JP_FUZZY = {};
-  const FALLBACK_EN_RACE_BY_JP_FUZZY = {};
-  (function buildFuzzyRaceMaps() {
-    const all = {};
-    for (const [jp, hkjc] of Object.entries(DATA.HKJC_RACE_BY_JP)) {
-      const fk = normalizeJpRaceFuzzy(jp);
-      if (!all[fk]) all[fk] = { h: new Set(), f: new Set() };
-      all[fk].h.add(hkjc);
-    }
-    for (const [jp, en] of Object.entries(DATA.FALLBACK_EN_RACE_BY_JP || {})) {
-      const fk = normalizeJpRaceFuzzy(jp);
-      if (!all[fk]) all[fk] = { h: new Set(), f: new Set() };
-      all[fk].f.add(en);
-    }
-    for (const [fk, info] of Object.entries(all)) {
-      if (info.h.size === 1 && info.f.size === 0) {
-        HKJC_RACE_BY_JP_FUZZY[fk] = Array.from(info.h)[0];
-      } else if (info.h.size === 0 && info.f.size === 1) {
-        FALLBACK_EN_RACE_BY_JP_FUZZY[fk] = Array.from(info.f)[0];
-      }
-    }
-  })();
 
-  const UNIQUE_STEM_HKJC = {};
-  (function buildUniqueStemMaps() {
+  let raceIndexCache = null;
+  function getRaceIndexes() {
+    if (raceIndexCache) return raceIndexCache;
     const BARE_REGION_RE = /^(?:アメリカ|イギリス|フランス|ドイツ|イタリア|オーストラリア|カナダ|アイルランド|ニュージーランド|ドバイ|サウジ|シンガポール|ジャパン|ホンコン|マカオ|アルゼンチン|ブラジル|チリ|ペルー|ウルグアイ|南アフリカ|ヨーロッパ|ケンタッキー|ニューヨーク|カリフォルニア|フロリダ|エクリプス)$/;
-    const stemAll = {};
-    function reg(k, val, isHkjc) {
-      const m = k.match(/^(.+?)(S|H|大賞)$/);
+    const hkjcNorm = Object.create(null);
+    const fbNorm = Object.create(null);
+    const hkjcPairs = [];
+    const fbPairs = [];
+    const stemAll = Object.create(null);
+
+    function registerStem(nk, val, isHkjc) {
+      const m = nk.match(/^(.+?)(S|H|大賞)$/);
       if (!m) return;
       const stem = m[1];
       if (stem.length < 4 || BARE_REGION_RE.test(stem)) return;
-      if (!stemAll[stem]) stemAll[stem] = { hkjc: new Set(), fb: new Set() };
-      if (isHkjc) stemAll[stem].hkjc.add(val);
-      else stemAll[stem].fb.add(val);
+      let info = stemAll[stem];
+      if (!info) info = stemAll[stem] = { hkjc: new Set(), fb: new Set() };
+      if (isHkjc) info.hkjc.add(val);
+      else info.fb.add(val);
     }
-    for (const [k, v] of Object.entries(HKJC_RACE_BY_JP_NORM)) {
-      reg(normalizeJpRaceKey(k), v, true);
+
+    for (const [jp, hkjc] of Object.entries(DATA.HKJC_RACE_BY_JP)) {
+      const nk = normalizeJpRaceKey(jp);
+      hkjcNorm[jp] = hkjc;
+      hkjcNorm[nk] = hkjc;
+      hkjcPairs.push([nk, hkjc]);
+      registerStem(nk, hkjc, true);
     }
-    for (const [k, v] of Object.entries(FALLBACK_EN_RACE_BY_JP_NORM)) {
-      reg(normalizeJpRaceKey(k), v, false);
+    for (const [jp, en] of Object.entries(DATA.FALLBACK_EN_RACE_BY_JP || {})) {
+      const nk = normalizeJpRaceKey(jp);
+      fbNorm[jp] = en;
+      fbNorm[nk] = en;
+      fbPairs.push([nk, en]);
+      registerStem(nk, en, false);
     }
+
+    const { hkjcFuzzy, fbFuzzy } = buildExclusiveFuzzyMaps(hkjcPairs, fbPairs);
+    const uniqueStemHkjc = Object.create(null);
     for (const [stem, info] of Object.entries(stemAll)) {
       if (info.hkjc.size === 1 && info.fb.size === 0) {
-        UNIQUE_STEM_HKJC[stem] = Array.from(info.hkjc)[0];
+        uniqueStemHkjc[stem] = info.hkjc.values().next().value;
       }
     }
-  })();
+    raceIndexCache = { hkjcNorm, fbNorm, hkjcFuzzy, fbFuzzy, uniqueStemHkjc };
+    return raceIndexCache;
+  }
+
+  function lookupInRaceDict(jpName, norm, normMap, fuzzyMap, swapEnSuffix) {
+    const direct = normMap[jpName] || normMap[norm];
+    if (direct) return direct;
+    if (norm.endsWith('H')) {
+      const swapS = normMap[`${norm.slice(0, -1)}S`];
+      if (swapS) return swapEnSuffix ? swapS.replace(/\bStakes$/, 'Handicap') : swapS;
+    } else if (norm.endsWith('S')) {
+      const swapH = normMap[`${norm.slice(0, -1)}H`];
+      if (swapH) return swapEnSuffix ? swapH.replace(/\bHandicap$/, 'Stakes') : swapH;
+    }
+    const fuzzy = toFuzzyKey(norm);
+    const fuzzyHit = fuzzyMap[fuzzy];
+    if (fuzzyHit) return fuzzyHit;
+    if (fuzzy.endsWith('H')) {
+      const swapS = fuzzyMap[`${fuzzy.slice(0, -1)}S`];
+      if (swapS) return swapEnSuffix ? swapS.replace(/\bStakes$/, 'Handicap') : swapS;
+    } else if (fuzzy.endsWith('S')) {
+      const swapH = fuzzyMap[`${fuzzy.slice(0, -1)}H`];
+      if (swapH) return swapEnSuffix ? swapH.replace(/\bHandicap$/, 'Stakes') : swapH;
+    }
+    return '';
+  }
 
   function lookupHkjcByJp(jpName) {
     if (!jpName) return '';
+    if (DATA.HKJC_RACE_BY_JP[jpName]) return DATA.HKJC_RACE_BY_JP[jpName];
     const divMatch = jpName.match(/^(.+?)[（(]分割(\d+)[）)]$/);
     if (divMatch) {
       const baseRes = lookupHkjcByJp(divMatch[1].trim());
       if (baseRes) return `${baseRes} (Div. ${divMatch[2]})`;
     }
+    const { hkjcNorm, hkjcFuzzy, uniqueStemHkjc } = getRaceIndexes();
     const norm = normalizeJpRaceKey(jpName);
-    const direct = HKJC_RACE_BY_JP_NORM[jpName] || HKJC_RACE_BY_JP_NORM[norm];
-    if (direct) return direct;
-    if (norm.endsWith('H')) {
-      const swapS = HKJC_RACE_BY_JP_NORM[`${norm.slice(0, -1)}S`];
-      if (swapS) return swapS;
-    } else if (norm.endsWith('S')) {
-      const swapH = HKJC_RACE_BY_JP_NORM[`${norm.slice(0, -1)}H`];
-      if (swapH) return swapH;
-    }
-    const fuzzy = normalizeJpRaceFuzzy(jpName);
-    const fuzzyHit = HKJC_RACE_BY_JP_FUZZY[fuzzy];
-    if (fuzzyHit) return fuzzyHit;
-    if (fuzzy.endsWith('H')) {
-      const swapS = HKJC_RACE_BY_JP_FUZZY[`${fuzzy.slice(0, -1)}S`];
-      if (swapS) return swapS;
-    } else if (fuzzy.endsWith('S')) {
-      const swapH = HKJC_RACE_BY_JP_FUZZY[`${fuzzy.slice(0, -1)}H`];
-      if (swapH) return swapH;
-    }
+    const hit = lookupInRaceDict(jpName, norm, hkjcNorm, hkjcFuzzy, false);
+    if (hit) return hit;
 
-    if (!/[SHCT賞杯盃記念特別]$/.test(norm) && UNIQUE_STEM_HKJC[norm]) {
-      return UNIQUE_STEM_HKJC[norm];
+    if (!/[SHCT賞杯盃記念特別]$/.test(norm) && uniqueStemHkjc[norm]) {
+      return uniqueStemHkjc[norm];
     }
 
     const parenMatch = jpName.match(/^([^（(]+)[（(]([^）)]+)[）)]$/);
@@ -291,11 +272,13 @@
       const outer = parenMatch[1].trim();
       const inner = parenMatch[2].trim();
       if (outer && outer !== '天皇賞') {
-        const hitOuter = HKJC_RACE_BY_JP_NORM[outer] || HKJC_RACE_BY_JP_NORM[normalizeJpRaceKey(outer)] || HKJC_RACE_BY_JP_FUZZY[normalizeJpRaceFuzzy(outer)];
+        const oNorm = normalizeJpRaceKey(outer);
+        const hitOuter = hkjcNorm[outer] || hkjcNorm[oNorm] || hkjcFuzzy[toFuzzyKey(oNorm)];
         if (hitOuter) return hitOuter;
       }
       if (inner) {
-        const hitInner = HKJC_RACE_BY_JP_NORM[inner] || HKJC_RACE_BY_JP_NORM[normalizeJpRaceKey(inner)] || HKJC_RACE_BY_JP_FUZZY[normalizeJpRaceFuzzy(inner)];
+        const iNorm = normalizeJpRaceKey(inner);
+        const hitInner = hkjcNorm[inner] || hkjcNorm[iNorm] || hkjcFuzzy[toFuzzyKey(iNorm)];
         if (hitInner) return hitInner;
       }
     }
@@ -304,32 +287,17 @@
 
   function lookupFallbackEnByJp(jpName) {
     if (!jpName) return '';
+    if (DATA.FALLBACK_EN_RACE_BY_JP && DATA.FALLBACK_EN_RACE_BY_JP[jpName]) {
+      return DATA.FALLBACK_EN_RACE_BY_JP[jpName];
+    }
     const divMatch = jpName.match(/^(.+?)[（(]分割(\d+)[）)]$/);
     if (divMatch) {
       const baseRes = lookupFallbackEnByJp(divMatch[1].trim());
       if (baseRes) return `${baseRes} (Div. ${divMatch[2]})`;
     }
+    const { fbNorm, fbFuzzy } = getRaceIndexes();
     const norm = normalizeJpRaceKey(jpName);
-    const direct = FALLBACK_EN_RACE_BY_JP_NORM[jpName] || FALLBACK_EN_RACE_BY_JP_NORM[norm];
-    if (direct) return direct;
-    if (norm.endsWith('H')) {
-      const swapS = FALLBACK_EN_RACE_BY_JP_NORM[`${norm.slice(0, -1)}S`];
-      if (swapS) return swapS.replace(/\bStakes$/, 'Handicap');
-    } else if (norm.endsWith('S')) {
-      const swapH = FALLBACK_EN_RACE_BY_JP_NORM[`${norm.slice(0, -1)}H`];
-      if (swapH) return swapH.replace(/\bHandicap$/, 'Stakes');
-    }
-    const fuzzy = normalizeJpRaceFuzzy(jpName);
-    const fuzzyHit = FALLBACK_EN_RACE_BY_JP_FUZZY[fuzzy];
-    if (fuzzyHit) return fuzzyHit;
-    if (fuzzy.endsWith('H')) {
-      const swapS = FALLBACK_EN_RACE_BY_JP_FUZZY[`${fuzzy.slice(0, -1)}S`];
-      if (swapS) return swapS.replace(/\bStakes$/, 'Handicap');
-    } else if (fuzzy.endsWith('S')) {
-      const swapH = FALLBACK_EN_RACE_BY_JP_FUZZY[`${fuzzy.slice(0, -1)}H`];
-      if (swapH) return swapH.replace(/\bHandicap$/, 'Stakes');
-    }
-    return '';
+    return lookupInRaceDict(jpName, norm, fbNorm, fbFuzzy, true);
   }
 
   function resolveGenericClassRaceName(jpName) {
@@ -412,25 +380,33 @@
     return '';
   }
 
-  const HKJC_RACE_BY_EN_NORM = {};
-  for (const [en, hkjc] of Object.entries(HKJC_RACE_BY_EN)) {
-    HKJC_RACE_BY_EN_NORM[en] = hkjc;
-    HKJC_RACE_BY_EN_NORM[normalizeEnRaceKey(en)] = hkjc;
+  let hkjcRaceByEnNormCache = null;
+  function getHkjcRaceByEnNorm() {
+    if (hkjcRaceByEnNormCache) return hkjcRaceByEnNormCache;
+    const map = Object.create(null);
+    for (const [en, hkjc] of Object.entries(HKJC_RACE_BY_EN)) {
+      map[en] = hkjc;
+      map[normalizeEnRaceKey(en)] = hkjc;
+    }
+    hkjcRaceByEnNormCache = map;
+    return map;
   }
 
   function lookupHkjcByEn(enName) {
     if (!enName) return '';
+    if (HKJC_RACE_BY_EN[enName]) return HKJC_RACE_BY_EN[enName];
+    const enNormMap = getHkjcRaceByEnNorm();
     const key = normalizeEnRaceKey(enName);
-    if (HKJC_RACE_BY_EN_NORM[key]) return HKJC_RACE_BY_EN_NORM[key];
+    if (enNormMap[key]) return enNormMap[key];
 
     const noThe = key.replace(/^the\s+/, '');
-    if (noThe !== key && HKJC_RACE_BY_EN_NORM[noThe]) return HKJC_RACE_BY_EN_NORM[noThe];
+    if (noThe !== key && enNormMap[noThe]) return enNormMap[noThe];
 
     const trimmed = noThe.replace(/\s+(stakes|handicap|invitational stakes|invitational|s)$/, '');
-    if (HKJC_RACE_BY_EN_NORM[trimmed]) return HKJC_RACE_BY_EN_NORM[trimmed];
+    if (enNormMap[trimmed]) return enNormMap[trimmed];
 
     const noPrix = key.replace(/^(prix\s+(du|de\s+la|de\s+l|des|de|d)\s+|prix\s+)/, '');
-    if (HKJC_RACE_BY_EN_NORM[noPrix]) return HKJC_RACE_BY_EN_NORM[noPrix];
+    if (enNormMap[noPrix]) return enNormMap[noPrix];
 
     return '';
   }
@@ -517,8 +493,26 @@
     }
   }
 
+  function resolveInlineTextTarget(container) {
+    let el = container;
+    while (el && el.children && el.children.length === 1) {
+      const child = el.children[0];
+      if (!/^(A|B|STRONG|FONT|SPAN)$/i.test(child.tagName)) break;
+      let hasDirectText = false;
+      for (const n of el.childNodes) {
+        if (n.nodeType === Node.TEXT_NODE && n.nodeValue.trim()) {
+          hasDirectText = true;
+          break;
+        }
+      }
+      if (hasDirectText) break;
+      el = child;
+    }
+    return el;
+  }
+
   function normalizeDateCell(td) {
-    const target = td.querySelector('a') || td;
+    const target = resolveInlineTextTarget(td.querySelector('a') || td);
     target.querySelectorAll('br').forEach((br) => br.replaceWith(document.createTextNode(' ')));
     const raw = toHalfWidth(target.textContent).replace(/\s+/g, ' ').trim();
 
@@ -617,14 +611,15 @@
   function resolveCourseName(td, jpText) {
     if (!hasKatakana(jpText)) return '';
 
+    if (HKJC_COURSE_MAP[jpText]) return HKJC_COURSE_MAP[jpText];
+    if (FALLBACK_EN_COURSE_MAP[jpText]) return FALLBACK_EN_COURSE_MAP[jpText];
+    const { hkjcNorm, fbNorm, hkjcFuzzy, fbFuzzy } = getCourseIndexes();
     const key = normalizeCourseKey(jpText);
-    if (HKJC_COURSE_MAP_NORM[jpText]) return HKJC_COURSE_MAP_NORM[jpText];
-    if (HKJC_COURSE_MAP_NORM[key]) return HKJC_COURSE_MAP_NORM[key];
-    if (FALLBACK_EN_COURSE_MAP_NORM[jpText]) return FALLBACK_EN_COURSE_MAP_NORM[jpText];
-    if (FALLBACK_EN_COURSE_MAP_NORM[key]) return FALLBACK_EN_COURSE_MAP_NORM[key];
-    const fk = normalizeCourseFuzzy(jpText);
-    if (HKJC_COURSE_MAP_FUZZY[fk]) return HKJC_COURSE_MAP_FUZZY[fk];
-    if (FALLBACK_EN_COURSE_MAP_FUZZY[fk]) return FALLBACK_EN_COURSE_MAP_FUZZY[fk];
+    if (hkjcNorm[key]) return hkjcNorm[key];
+    if (fbNorm[key]) return fbNorm[key];
+    const fk = toFuzzyKey(key);
+    if (hkjcFuzzy[fk]) return hkjcFuzzy[fk];
+    if (fbFuzzy[fk]) return fbFuzzy[fk];
 
     if (td && td.querySelectorAll) {
       const rts = Array.from(td.querySelectorAll('ruby rt'))
@@ -762,10 +757,12 @@
 
       const STOP_LINE_RE = /\d{4}\/\d{1,2}\/\d{1,2}|賞金|馬名をクリック|着順|馬番|枠順|優勝馬|施行年|頭数|動画/;
       const CELL_NOISE_RE = /^(?:\d+(?:着|番|頭|人)|[牡牝セ]\d+|\d+(?:\.\d+)?)$/;
+      const GRADE_ONLY_RE = /^[\(（\s]*(?:(?:Jpn|J\.?G|G)[I123ⅠⅡⅢ]+|Listed|L|PrH)[\)）\s]*$/i;
 
       for (let i = 0; i < Math.min(lines.length, 6); i++) {
         const line = lines[i];
         if (STOP_LINE_RE.test(line)) break;
+        if (GRADE_ONLY_RE.test(line)) continue;
         if (
           line.length >= 4 &&
           line.length <= 95 &&
@@ -1215,6 +1212,9 @@
           break;
         }
       }
+      while (leadNodes.length > 0 && leadNodes[leadNodes.length - 1].nodeType === Node.ELEMENT_NODE && leadNodes[leadNodes.length - 1].tagName === 'BR') {
+        leadNodes.pop();
+      }
       const combined = leadText.replace(/\s+/g, '').trim();
       if (combined && JP_CHAR_RE.test(combined)) {
         const translated = translateRaceTextWithAffixes(combined, pageEnTitle, rh2Map);
@@ -1240,18 +1240,18 @@
       textNodes.push(node);
     }
 
-    const courseEntries = Object.entries({ ...FALLBACK_EN_COURSE_MAP, ...HKJC_COURSE_MAP })
-      .sort((a, b) => b[0].length - a[0].length);
+    let courseEntries = null;
 
     let appliedPageHkjc = false;
     for (const tn of textNodes) {
       const parent = tn.parentElement;
       if (!parent || parent.closest('[data-hkjc-done="1"]')) continue;
 
+      const parentTable = parent.closest('table');
       const inHeadingOrHeaderBox =
         /^H[1-3]$/i.test(parent.tagName) ||
         parent.closest('h1, h2, h3') ||
-        (parent.closest('table') && parent.closest('table').rows.length <= 3 && !parent.closest('table').textContent.includes('着順'));
+        (parentTable && parentTable.rows.length <= 3 && !parentTable.textContent.includes('着順'));
 
       if (!inHeadingOrHeaderBox) continue;
 
@@ -1278,6 +1278,10 @@
       }
 
       if (hasKatakana(trimmed) && /\d{4}\/\d{1,2}\/\d{1,2}|R\s/.test(trimmed)) {
+        if (!courseEntries) {
+          courseEntries = Object.entries({ ...FALLBACK_EN_COURSE_MAP, ...HKJC_COURSE_MAP })
+            .sort((a, b) => b[0].length - a[0].length);
+        }
         let updated = tn.nodeValue;
         for (const [jpCourse, mappedCourse] of courseEntries) {
           if (updated.includes(jpCourse)) {
@@ -1326,6 +1330,36 @@
     return false;
   }
 
+  function enqueueRaceUrlFetch(href, el, jpText, origTitleText, suffix, urlCache, pendingFetches) {
+    if (!href || !urlCache || !pendingFetches) return false;
+    let urlObj;
+    try {
+      urlObj = new URL(href, location.href);
+    } catch {
+      return false;
+    }
+    if (urlObj.origin !== location.origin || !/\.html?$/i.test(urlObj.pathname)) return false;
+    const cacheKey = urlObj.pathname;
+    if (Object.prototype.hasOwnProperty.call(urlCache, cacheKey)) {
+      const cachedEn = urlCache[cacheKey];
+      const finalName = resolveFinalRaceName(jpText, cachedEn);
+      if (finalName) {
+        const display = suffix ? `${finalName}${suffix}` : finalName;
+        if (suffix) {
+          el.textContent = display;
+          if (!el.title) el.title = `原日文：${origTitleText}`;
+        } else {
+          applyRaceName(el, jpText, display, cachedEn);
+        }
+        el.dataset.hkjcDone = '1';
+      }
+      return true;
+    }
+    if (!pendingFetches.has(cacheKey)) pendingFetches.set(cacheKey, []);
+    pendingFetches.get(cacheKey).push({ el, jpText, fullUrl: urlObj.href, suffix });
+    return true;
+  }
+
   function replaceStandaloneRaceLinks(rh2Map, urlCache, pendingFetches) {
     if (/\/rh2\.html$/i.test(location.pathname)) return;
 
@@ -1354,36 +1388,18 @@
           if (!a.title) a.title = `原日文：${jpText}`;
           continue;
         }
-        if (hasKatakana(racePart) && urlCache && pendingFetches) {
-          let urlObj;
-          try {
-            urlObj = new URL(a.getAttribute('href'), location.href);
-          } catch {
-            urlObj = null;
-          }
-          if (urlObj && urlObj.origin === location.origin && /\.html?$/i.test(urlObj.pathname)) {
-            const cacheKey = urlObj.pathname;
-            if (Object.prototype.hasOwnProperty.call(urlCache, cacheKey)) {
-              const cachedEn = urlCache[cacheKey];
-              const finalName = resolveFinalRaceName(racePart, cachedEn);
-              if (finalName) {
-                a.textContent = `${finalName}${suffix}`;
-                a.dataset.hkjcDone = '1';
-                if (!a.title) a.title = `原日文：${jpText}`;
-              }
-            } else {
-              if (!pendingFetches.has(cacheKey)) pendingFetches.set(cacheKey, []);
-              pendingFetches.get(cacheKey).push({ el: a, jpText: racePart, fullUrl: urlObj.href, suffix });
-            }
-          }
+        if (hasKatakana(racePart)) {
+          enqueueRaceUrlFetch(a.getAttribute('href'), a, racePart, jpText, suffix, urlCache, pendingFetches);
         }
         continue;
       }
 
       const directTranslated = translateRaceTextWithAffixes(jpText, '', rh2Map);
       if (directTranslated) {
-        applyRaceName(a, jpText, directTranslated, '');
+        const target = resolveInlineTextTarget(a);
+        applyRaceName(target, jpText, directTranslated, '');
         a.dataset.hkjcDone = '1';
+        target.dataset.hkjcDone = '1';
         continue;
       }
     }
@@ -1432,7 +1448,7 @@
       }
       return full;
     });
-    const segs = withParens.split(/([、。，,\n\/／]+)/);
+    const segs = withParens.split(/([、。，,\n]+)/);
     const mapped = segs.map((seg, idx) => {
       if (idx % 2 === 1) return seg;
       const lead = seg.match(/^\s*/)[0];
@@ -1443,6 +1459,25 @@
       if (res && res !== core) {
         changed = true;
         return `${lead}${res}${trail}`;
+      }
+      if (/(?<!\d)[/／](?!\d)/.test(core)) {
+        const subSegs = core.split(/((?<!\d)[/／](?!\d))/);
+        let subChanged = false;
+        const subMapped = subSegs.map((s, si) => {
+          if (si % 2 === 1) return s;
+          const sc = s.trim();
+          if (!sc || !JP_CHAR_RE.test(sc)) return s;
+          const sr = translateRaceTextWithAffixes(sc, '', rh2Map);
+          if (sr && sr !== sc) {
+            subChanged = true;
+            return s.replace(sc, sr);
+          }
+          return s;
+        });
+        if (subChanged) {
+          changed = true;
+          return `${lead}${subMapped.join('')}${trail}`;
+        }
       }
       return seg;
     });
@@ -1701,6 +1736,68 @@
     }
   }
 
+  const COURSE_DISAMBIG_RULES = (() => {
+    const map = new Map();
+    function add(courses, resolver) {
+      for (const c of courses) map.set(normalizeCourseKey(c), resolver);
+    }
+    add(['沙田', 'シャティン', '跑馬地', 'ハッピーバレー', 'ハッピーヴァレー'], (rNorm) => {
+      if (rNorm === 'スプリントC') return '短途錦標';
+      if (rNorm === 'クラシックマイル') return '香港經典一哩賽';
+      if (rNorm === 'クラシックC') return '香港經典盃';
+      if (rNorm === 'スチュワーズC') return '董事盃';
+      if (rNorm === 'チャンピオンズマイル') return '冠軍一哩賽';
+      return '';
+    });
+    add(['フレミントン', '費明頓'], (rNorm, eNorm, curText) => {
+      if (rNorm === 'チャンピオンズマイル' || rNorm === 'ケネディチャンピオンズマイル' || eNorm === 'champions mile' || curText === '冠軍一哩賽') return '澳洲冠軍一哩錦標';
+      if (rNorm === 'チャンピオンズスプリント' || rNorm === 'チャンピオンズスプリントS' || eNorm === 'champions sprint' || curText === '英國冠軍短途錦標' || curText === '冠軍短途錦標') return '澳洲冠軍短途錦標';
+      if (rNorm === 'チャンピオンズS' || eNorm === 'champions stakes') return '澳洲冠軍錦標';
+      if (rNorm === 'オークス' || curText === '日本橡樹大賽') return '維多利亞賽馬會橡樹大賽';
+      return '';
+    });
+    add(['アスコット', '雅士谷'], (rNorm, eNorm, curText) => {
+      if (rNorm === 'チャンピオンズスプリント' || rNorm === 'チャンピオンズスプリントS' || curText === 'VRC冠軍短途錦標' || curText === '冠軍短途錦標') return '英國冠軍短途錦標';
+      if (rNorm === 'チャンピオンS') return '英國冠軍錦標';
+      if (rNorm === 'ゴールドC' || eNorm === 'gold cup') return '雅士谷金盃';
+      if (rNorm === 'キングチャールズ3S') return '英皇查理斯三世錦標';
+      return '';
+    });
+    add(['ランドウィック', '蘭域'], (rNorm, eNorm, curText) =>
+      (rNorm === 'キングチャールズ3S' || curText === '英皇查理斯三世錦標') ? '英皇查理斯三世錦標（澳）' : ''
+    );
+    add(['レパーズタウン', '李奧帕'], (rNorm, eNorm, curText) =>
+      (rNorm === 'チャンピオンS' || curText === '英國冠軍錦標') ? '愛爾蘭冠軍錦標' : ''
+    );
+    add(['カラ', '卻拉'], (rNorm, eNorm, curText) =>
+      (rNorm === 'インターナショナルS' || curText === '國際錦標') ? '愛爾蘭國際錦標' : ''
+    );
+    add(['グッドウッド', '古活'], (rNorm, eNorm, curText) =>
+      (rNorm === 'スチュワーズC' || curText === '董事盃') ? '董事盃（英）' : ''
+    );
+    add(['サラトガ', '沙拉托加'], (rNorm, eNorm, curText) =>
+      (rNorm === 'ホープフルS' || rNorm === 'ホップフルS' || curText === '希望錦標') ? '希望錦標（美）' : ''
+    );
+    add(['キーンランド', '堅蘭'], (rNorm, eNorm, curText) =>
+      (rNorm === 'フェニックスS' || curText === '鳳凰錦標') ? '鳳凰錦標（美）' : ''
+    );
+    add(['オークローンパーク', '奧克朗園'], (rNorm, eNorm, curText) =>
+      (rNorm === 'ファンタジーS' || curText === '幻想錦標') ? '幻想錦標（美）' : ''
+    );
+    add(['グレイヴィル', 'グレイビル', '基維爾'], (rNorm, eNorm, curText) =>
+      (rNorm === 'ゴールデンスリッパー' || curText === '金拖鞋大賽') ? 'Golden Slipper (SA)' : ''
+    );
+    add(['ケニルワース', '凱尼沃斯'], (rNorm, eNorm) => {
+      if (rNorm === 'クイーンズプレート' || eNorm === 'queen s plate' || eNorm === 'queens plate') return '女皇碟';
+      if (rNorm === 'キングスプレート' || eNorm === 'king s plate' || eNorm === 'kings plate') return '國王碟';
+      return '';
+    });
+    add(['サンクルー', '聖格盧', 'シャンティイ', 'シャンティ', '尚蒂伊', 'メゾンラフィット', '拉菲特廣場', '邁松拉菲特', 'ドーヴィル', '多維爾'], (rNorm, eNorm) =>
+      (rNorm === 'エクリプス賞' || eNorm === 'prix eclipse') ? '日蝕錦標' : ''
+    );
+    return map;
+  })();
+
   async function replaceAllRaces() {
     if (/\/rh2\.html$/i.test(location.pathname)) {
       replaceOnRh2Page();
@@ -1756,60 +1853,24 @@
         const isJpCourse = origCourse && JP_COURSES.has(origCourse);
 
         const link = td.querySelector('a[href]');
-        const targetEl = link || td;
+        const targetEl = resolveInlineTextTarget(link || td);
         const curText = getTextWithoutRuby(targetEl);
-        const rawJp = targetEl.dataset.origJp || curText;
+        const rawJp = targetEl.dataset.origJp || (link && link.dataset.origJp) || curText;
 
         if (origCourse) {
-          const rNorm = normalizeJpRaceKey(rawJp);
-          const eNorm = normalizeEnRaceKey(curText);
-          let disambig = '';
-          if (/^(?:沙田|シャティン|跑馬地|ハッピーバレー|ハッピーヴァレー)$/.test(origCourse)) {
-            if (rNorm === 'スプリントC') disambig = '短途錦標';
-            else if (rNorm === 'クラシックマイル') disambig = '香港經典一哩賽';
-            else if (rNorm === 'クラシックC') disambig = '香港經典盃';
-            else if (rNorm === 'スチュワーズC') disambig = '董事盃';
-            else if (rNorm === 'チャンピオンズマイル') disambig = '冠軍一哩賽';
-          } else if (/^(?:フレミントン|費明頓)$/.test(origCourse)) {
-            if (rNorm === 'チャンピオンズマイル' || rNorm === 'ケネディチャンピオンズマイル' || eNorm === 'champions mile' || curText === '冠軍一哩賽') disambig = '澳洲冠軍一哩錦標';
-            else if (rNorm === 'チャンピオンズスプリント' || rNorm === 'チャンピオンズスプリントS' || eNorm === 'champions sprint' || curText === '英國冠軍短途錦標' || curText === '冠軍短途錦標') disambig = '澳洲冠軍短途錦標';
-            else if (rNorm === 'チャンピオンズS' || eNorm === 'champions stakes') disambig = '澳洲冠軍錦標';
-            else if (rNorm === 'オークス' || curText === '日本橡樹大賽') disambig = '維多利亞賽馬會橡樹大賽';
-          } else if (/^(?:アスコット|雅士谷)$/.test(origCourse)) {
-            if (rNorm === 'チャンピオンズスプリント' || rNorm === 'チャンピオンズスプリントS' || curText === 'VRC冠軍短途錦標' || curText === '冠軍短途錦標') disambig = '英國冠軍短途錦標';
-            else if (rNorm === 'チャンピオンS') disambig = '英國冠軍錦標';
-            else if (rNorm === 'ゴールドC' || eNorm === 'gold cup') disambig = '雅士谷金盃';
-            else if (rNorm === 'キングチャールズ3世S' || rNorm === 'キングチャールズ3S') disambig = '英皇查理斯三世錦標';
-          } else if (/^(?:ランドウィック|蘭域)$/.test(origCourse)) {
-            if (rNorm === 'キングチャールズ3世S' || rNorm === 'キングチャールズ3S' || curText === '英皇查理斯三世錦標') disambig = '英皇查理斯三世錦標（澳）';
-          } else if (/^(?:レパーズタウン|李奧帕)$/.test(origCourse)) {
-            if (rNorm === 'チャンピオンS' || curText === '英國冠軍錦標') disambig = '愛爾蘭冠軍錦標';
-          } else if (/^(?:カラ|卻拉)$/.test(origCourse)) {
-            if (rNorm === 'インターナショナルS' || curText === '國際錦標') disambig = '愛爾蘭國際錦標';
-          } else if (/^(?:グッドウッド|古活)$/.test(origCourse)) {
-            if (rNorm === 'スチュワーズC' || curText === '董事盃') disambig = '董事盃（英）';
-          } else if (/^(?:サラトガ|沙拉托加)$/.test(origCourse)) {
-            if (rNorm === 'ホープフルS' || rNorm === 'ホップフルS' || curText === '希望錦標') disambig = '希望錦標（美）';
-          } else if (/^(?:キーンランド|堅蘭)$/.test(origCourse)) {
-            if (rNorm === 'フェニックスS' || curText === '鳳凰錦標') disambig = '鳳凰錦標（美）';
-          } else if (/^(?:オークローンパーク|奧克朗園)$/.test(origCourse)) {
-            if (rNorm === 'ファンタジーS' || curText === '幻想錦標') disambig = '幻想錦標（美）';
-          } else if (/^(?:グレイヴィル|グレイビル|基維爾)$/.test(origCourse)) {
-            if (rNorm === 'ゴールデンスリッパー' || curText === '金拖鞋大賽') disambig = 'Golden Slipper (SA)';
-          } else if (/^(?:ケニルワース|凱尼沃斯)$/.test(origCourse)) {
-            if (rNorm === 'クイーンズプレート' || eNorm === 'queen s plate' || eNorm === 'queens plate') disambig = '女皇碟';
-            else if (rNorm === 'キングスプレート' || eNorm === 'king s plate' || eNorm === 'kings plate') disambig = '國王碟';
-          } else if (/^(?:サンクルー|聖格盧|シャンティイ|シャンティ|尚蒂伊|メゾンラフィット|拉菲特廣場|邁松拉菲特|ドーヴィル|多維爾)$/.test(origCourse)) {
-            if (rNorm === 'エクリプス賞' || eNorm === 'prix eclipse') disambig = '日蝕錦標';
-          }
-          if (disambig) {
-            applyRaceName(targetEl, rawJp, disambig, '');
-            targetEl.dataset.hkjcDone = '1';
-            continue;
+          const disambigFn = COURSE_DISAMBIG_RULES.get(origCourse);
+          if (disambigFn) {
+            const disambig = disambigFn(normalizeJpRaceKey(rawJp), normalizeEnRaceKey(curText), curText);
+            if (disambig) {
+              applyRaceName(targetEl, rawJp, disambig, '');
+              targetEl.dataset.hkjcDone = '1';
+              if (link) link.dataset.hkjcDone = '1';
+              continue;
+            }
           }
         }
 
-        if (targetEl.dataset.hkjcDone === '1') continue;
+        if (targetEl.dataset.hkjcDone === '1' || (link && link.dataset.hkjcDone === '1')) continue;
 
         const jpText = curText;
         if (!jpText || !JP_CHAR_RE.test(jpText)) continue;
@@ -1818,18 +1879,21 @@
         if (directHkjc) {
           applyRaceName(targetEl, jpText, directHkjc, '');
           targetEl.dataset.hkjcDone = '1';
+          if (link) link.dataset.hkjcDone = '1';
           continue;
         }
         const directFallbackEn = lookupFallbackEnByJp(jpText);
         if (directFallbackEn) {
           applyRaceName(targetEl, jpText, directFallbackEn, directFallbackEn);
           targetEl.dataset.hkjcDone = '1';
+          if (link) link.dataset.hkjcDone = '1';
           continue;
         }
         const genericClass = resolveGenericClassRaceName(jpText);
         if (genericClass) {
           applyRaceName(targetEl, jpText, genericClass, '');
           targetEl.dataset.hkjcDone = '1';
+          if (link) link.dataset.hkjcDone = '1';
           continue;
         }
 
@@ -1841,6 +1905,7 @@
           if (finalName) {
             applyRaceName(targetEl, jpText, finalName, rh2En);
             targetEl.dataset.hkjcDone = '1';
+            if (link) link.dataset.hkjcDone = '1';
           }
           continue;
         }
@@ -1851,49 +1916,22 @@
           if (hkjcFromHint) {
             applyRaceName(targetEl, jpText, hkjcFromHint, rubyHint);
             targetEl.dataset.hkjcDone = '1';
+            if (link) link.dataset.hkjcDone = '1';
             continue;
           }
         }
 
-        if (link) {
-          let urlObj;
-          try {
-            urlObj = new URL(link.getAttribute('href'), location.href);
-          } catch {
-            urlObj = null;
-          }
-
-          if (urlObj && urlObj.origin === location.origin && /\.html?$/i.test(urlObj.pathname)) {
-            const cacheKey = urlObj.pathname;
-            if (Object.prototype.hasOwnProperty.call(urlCache, cacheKey)) {
-              const cachedEn = urlCache[cacheKey];
-              const finalName = resolveFinalRaceName(jpText, cachedEn);
-              if (finalName) {
-                applyRaceName(targetEl, jpText, finalName, cachedEn);
-                targetEl.dataset.hkjcDone = '1';
-              }
-              continue;
-            }
-            if (!pendingFetches.has(cacheKey)) {
-              pendingFetches.set(cacheKey, []);
-            }
-            pendingFetches.get(cacheKey).push({ el: targetEl, jpText, fullUrl: urlObj.href });
-            continue;
-          }
-        }
-
-        const fallbackEn = FALLBACK_EN_RACE_BY_JP_NORM[jpText] || FALLBACK_EN_RACE_BY_JP_NORM[normalizeJpRaceKey(jpText)] || '';
-        if (fallbackEn) {
-          applyRaceName(targetEl, jpText, fallbackEn, fallbackEn);
-          targetEl.dataset.hkjcDone = '1';
+        if (link && enqueueRaceUrlFetch(link.getAttribute('href'), targetEl, jpText, jpText, '', urlCache, pendingFetches)) {
           continue;
         }
+
         const rubyEn = buildEnNameFromRuby(td);
         if (rubyEn) {
           const finalName = resolveFinalRaceName(jpText, rubyEn);
           if (finalName) {
             applyRaceName(targetEl, jpText, finalName, rubyEn);
             targetEl.dataset.hkjcDone = '1';
+            if (link) link.dataset.hkjcDone = '1';
           }
         }
       }
