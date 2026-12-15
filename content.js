@@ -577,7 +577,7 @@
           if (t.includes('騎手') || t.includes('調教師')) {
             rowPersonCols.push(idx);
           }
-          if (/^(着順|馬場|馬場状態|頭数|馬番|枠|枠番|枠順|人気|斤量|距離|コース|タイム(?:[（(]着差[）)])?|着差|格|グレード|性齢)$/.test(t)) {
+          if (/^(着順|馬場|馬場状態|頭数|馬番|枠|枠番|人気|斤量|距離|コース|タイム|着差|格|グレード)$/.test(t)) {
             rowCompactCols.push(idx);
           }
         });
@@ -587,27 +587,9 @@
           personCols = rowPersonCols;
           compactCols = rowCompactCols;
           table.style.setProperty('table-layout', 'auto', 'important');
-          rowDateCols.forEach((i) => {
-            const c = row.cells[i];
-            if (c) {
-              c.style.setProperty('white-space', 'nowrap', 'important');
-              c.style.setProperty('width', 'auto', 'important');
-            }
-          });
-          rowPersonCols.forEach((i) => {
-            const c = row.cells[i];
-            if (c) {
-              c.style.setProperty('white-space', 'nowrap', 'important');
-              c.style.setProperty('width', 'auto', 'important');
-            }
-          });
-          rowCompactCols.forEach((i) => {
-            const c = row.cells[i];
-            if (c) {
-              c.style.setProperty('white-space', 'nowrap', 'important');
-              c.style.setProperty('width', 'auto', 'important');
-            }
-          });
+          rowDateCols.forEach((i) => row.cells[i]?.style.setProperty('white-space', 'nowrap', 'important'));
+          rowPersonCols.forEach((i) => row.cells[i]?.style.setProperty('white-space', 'nowrap', 'important'));
+          rowCompactCols.forEach((i) => row.cells[i]?.style.setProperty('white-space', 'nowrap', 'important'));
           continue;
         }
 
@@ -1473,6 +1455,7 @@
       if (isNavMenuElement(table)) continue;
       if (isHorseRecordTable(table)) continue;
       if (isPedigreeTable(table)) continue;
+      if (table.rows.length <= 3 && table.querySelector('big, center')) continue;
 
       const skipCols = new Set();
       for (let hr = 0; hr < Math.min(table.rows.length, 3); hr++) {
@@ -1499,7 +1482,7 @@
           if (!td || td.dataset.hkjcDone === '1') continue;
           if (td.querySelector('table')) continue;
 
-          if (td.querySelector('a[href]')) {
+          if (td.querySelector('a[href], big, small, font, b, center, strong, em, h1, h2, h3, h4')) {
             const walker = document.createTreeWalker(td, NodeFilter.SHOW_TEXT);
             const tnodes = [];
             let n;
@@ -1952,107 +1935,6 @@
     }
   }
 
-  function enhanceRaceDetailLayout() {
-    if (/\/rh2\.html$/i.test(location.pathname)) return;
-    if (isHorseProfilePage()) return;
-
-    const tables = Array.from(document.querySelectorAll('table'));
-    const resultTables = tables.filter((tbl) => {
-      if (isNavMenuElement(tbl) || tbl.rows.length < 2) return false;
-      const head = getTextWithoutRuby(tbl.rows[0]).replace(/\s+/g, '');
-      return head.includes('着順') && head.includes('馬名');
-    });
-    if (resultTables.length === 0) return;
-
-    if (document.body) {
-      document.body.classList.add('ahonoora-race-detail');
-    }
-
-    resultTables.forEach((tbl) => {
-      tbl.classList.add('ahonoora-race-result-table');
-      tbl.removeAttribute('width');
-      if (tbl.rows[0]) {
-        Array.from(tbl.rows[0].cells).forEach((cell) => {
-          cell.removeAttribute('width');
-        });
-      }
-    });
-
-    for (const tbl of tables) {
-      if (isNavMenuElement(tbl) || resultTables.includes(tbl)) continue;
-      if (tbl.rows.length <= 3 && tbl.getAttribute('bordercolor') && tbl.getAttribute('cellpadding')) {
-        tbl.classList.add('ahonoora-race-info-box');
-        break;
-      }
-    }
-
-    if (!document.getElementById('ahonoora-hkjc-layout-style')) {
-      const style = document.createElement('style');
-      style.id = 'ahonoora-hkjc-layout-style';
-      style.textContent = `
-        body.ahonoora-race-detail {
-          font-size: 16px !important;
-          line-height: 1.5 !important;
-        }
-        body.ahonoora-race-detail table {
-          font-size: 15px !important;
-          line-height: 1.45 !important;
-        }
-        body.ahonoora-race-detail #dropmenu {
-          width: min(1140px, 94vw) !important;
-          height: auto !important;
-        }
-        body.ahonoora-race-detail #dropmenu > li > a {
-          font-size: 15px !important;
-          padding: 10px 0 8px !important;
-        }
-        body.ahonoora-race-detail table.ahonoora-race-info-box {
-          min-width: min(860px, 92vw) !important;
-          max-width: 94vw !important;
-          width: auto !important;
-        }
-        body.ahonoora-race-detail table.ahonoora-race-info-box td {
-          padding: 16px 24px !important;
-          text-align: center !important;
-          line-height: 1.65 !important;
-        }
-        body.ahonoora-race-detail table.ahonoora-race-info-box big {
-          font-size: 26px !important;
-          line-height: 1.3 !important;
-        }
-        body.ahonoora-race-detail table.ahonoora-race-info-box small {
-          font-size: 17px !important;
-          line-height: 1.5 !important;
-        }
-        body.ahonoora-race-detail table.ahonoora-race-result-table {
-          width: min(1180px, 94vw) !important;
-          max-width: 96vw !important;
-          table-layout: auto !important;
-          border-collapse: collapse !important;
-        }
-        body.ahonoora-race-detail table.ahonoora-race-result-table td,
-        body.ahonoora-race-detail table.ahonoora-race-result-table th {
-          width: auto !important;
-          padding: 7px 10px !important;
-        }
-        body.ahonoora-race-detail table.ahonoora-race-result-table tr:first-child td,
-        body.ahonoora-race-detail table.ahonoora-race-result-table tr:first-child th {
-          white-space: nowrap !important;
-          padding: 8px 10px !important;
-        }
-        body.ahonoora-race-detail ruby {
-          ruby-align: center;
-        }
-        body.ahonoora-race-detail ruby rt {
-          font-size: 0.72em !important;
-          line-height: 1.1 !important;
-        }
-      `;
-      (document.head || document.documentElement).appendChild(style);
-    }
-  }
-
-  enhanceRaceDetailLayout();
   highlightThirdPlace();
   normalizeTableDateAndNames();
   replaceRacecourses();
