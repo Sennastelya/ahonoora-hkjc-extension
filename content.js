@@ -983,13 +983,44 @@
     const trimmed = rawText.trim();
     const directHit = lookupHkjcByJp(trimmed) || lookupFallbackEnByJp(trimmed);
     if (directHit && directHit !== trimmed) return directHit;
-    const m = trimmed.match(
-      /^(\d{4}年?\s*)?(.+?)(\s*(?:[\(（](?:G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+|L|PrH|\d+回|\d+連覇|連覇)[\)）]|(?:\s*(?:18|19|20)\d{2}年?)|(?:\s*['’]\d{2})|(?:\d+回)|(?:\d+連覇|連覇)|(?:\d+着)|(?:×\d+)))?$/
-    );
-    if (!m) return '';
-    const prefix = m[1] || '';
-    const core = (m[2] || '').trim();
-    const suffix = m[3] || '';
+
+    const outerParen = trimmed.match(/^(.+?)([（(])([^）)]+)([）)])$/);
+    if (outerParen && /[、，,/／]/.test(outerParen[3])) {
+      const innerParts = outerParen[3].split(/([、，,/／]+)/);
+      let innerChanged = false;
+      const innerMapped = innerParts.map((seg, idx) => {
+        if (idx % 2 === 1) return seg;
+        const c = seg.trim();
+        if (!c || !JP_CHAR_RE.test(c)) return seg;
+        const r = translateRaceTextWithAffixes(c, '', rh2Map);
+        if (r && r !== c) {
+          innerChanged = true;
+          return seg.replace(c, r);
+        }
+        return seg;
+      });
+      if (innerChanged) {
+        return `${outerParen[1]}${outerParen[2]}${innerMapped.join('')}${outerParen[4]}`;
+      }
+    }
+
+    let prefix = '';
+    let core = trimmed;
+    let suffix = '';
+    const leadRe = /^(?:\d{4}年?\s*|(?:G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+)[・\s]+)/;
+    const trailRe = /(?:\s*[\(（](?:(?:米|英|仏|愛|独|伊|豪|加|新|南ア|香|日|亜|伯|智|秘|宇|SA|NZ|UAE)?\s*(?:G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+|L|PrH|NHF|障碍|障害|芝|ダート|ダ)|\d+回|\d+連覇|連覇|\d+勝)[\)）]|\s*(?:18|19|20)\d{2}年?|\s*['’]\d{2}|\s*\d+回|\s*\d+連覇|\s*連覇|\s*\d+勝|\s*\d+着|\s*×\d+|\s*優勝|\s*制覇|\s*など|\s*ほか|\s*他)$/;
+    for (let i = 0; i < 4; i++) {
+      const lm = core.match(leadRe);
+      if (!lm) break;
+      prefix += lm[0];
+      core = core.slice(lm[0].length).trim();
+    }
+    for (let i = 0; i < 4; i++) {
+      const tm = core.match(trailRe);
+      if (!tm) break;
+      suffix = tm[0] + suffix;
+      core = core.slice(0, core.length - tm[0].length).trim();
+    }
     if (!core || !JP_CHAR_RE.test(core)) return '';
 
     let resolved =
@@ -1335,6 +1366,38 @@
     }
   }
 
+  function translateRaceListText(raw, rh2Map) {
+    if (!raw || !JP_CHAR_RE.test(raw)) return { changed: false, text: raw };
+    let changed = false;
+    const withParens = raw.replace(/([（(])([^（）()]+)([）)])/g, (full, open, inner, close) => {
+      if (!JP_CHAR_RE.test(inner)) return full;
+      if (/^(?:(?:米|英|仏|愛|独|伊|豪|加|新|南ア|香|日|亜|伯|智|秘|宇|SA|NZ|UAE)?\s*(?:G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+|L|PrH|NHF|障碍|障害|芝|ダート|ダ)|\d+回|\d+連覇|連覇|\d+勝|分割\d+|米|英|仏|愛|独|伊|豪|加|南ア|SA|ＳＡ|NZ|ＮＺ)$/.test(inner.trim())) {
+        return full;
+      }
+      const sub = translateRaceListText(inner, rh2Map);
+      if (sub.changed) {
+        changed = true;
+        return `${open}${sub.text}${close}`;
+      }
+      return full;
+    });
+    const segs = withParens.split(/([、。，,\n\/／]+)/);
+    const mapped = segs.map((seg, idx) => {
+      if (idx % 2 === 1) return seg;
+      const lead = seg.match(/^\s*/)[0];
+      const trail = seg.match(/\s*$/)[0];
+      const core = seg.trim();
+      if (!core || !JP_CHAR_RE.test(core)) return seg;
+      const res = translateRaceTextWithAffixes(core, '', rh2Map);
+      if (res && res !== core) {
+        changed = true;
+        return `${lead}${res}${trail}`;
+      }
+      return seg;
+    });
+    return { changed, text: mapped.join('') };
+  }
+
   function replaceOverviewPlainRaceCells(rh2Map) {
     const tables = document.querySelectorAll('table');
     for (const table of tables) {
@@ -1342,9 +1405,11 @@
       if (isHorseRecordTable(table)) continue;
 
       const skipCols = new Set();
-      const firstRow = table.rows[0];
-      if (firstRow) {
-        Array.from(firstRow.cells).forEach((cell, idx) => {
+      for (let hr = 0; hr < Math.min(table.rows.length, 3); hr++) {
+        const hRow = table.rows[hr];
+        if (!hRow) continue;
+        Array.from(hRow.cells).forEach((cell, idx) => {
+          if (cell.colSpan > 1) return;
           const t = getTextWithoutRuby(cell).replace(/\s+/g, '');
           if (/馬名|優勝馬|勝ち馬|騎手|調教師|馬主|生産|父|母|血統/.test(t)) {
             skipCols.add(idx);
@@ -1370,26 +1435,9 @@
               if (n.nodeValue && JP_CHAR_RE.test(n.nodeValue)) tnodes.push(n);
             }
             for (const tn of tnodes) {
-              const raw = tn.nodeValue;
-              if (raw.length > 1500) continue;
-              const segs = raw.split(/([、。，,\n]+)/);
-              let changed = false;
-              const mapped = segs.map((seg, idx) => {
-                if (idx % 2 === 1) return seg;
-                const lead = seg.match(/^\s*/)[0];
-                const trail = seg.match(/\s*$/)[0];
-                const core = seg.trim();
-                if (!core || !JP_CHAR_RE.test(core)) return seg;
-                const res = translateRaceTextWithAffixes(core, '', rh2Map);
-                if (res && res !== core) {
-                  changed = true;
-                  return `${lead}${res}${trail}`;
-                }
-                return seg;
-              });
-              if (changed) {
-                tn.nodeValue = mapped.join('');
-              }
+              if (tn.nodeValue.length > 2000) continue;
+              const out = translateRaceListText(tn.nodeValue, rh2Map);
+              if (out.changed) tn.nodeValue = out.text;
             }
             continue;
           }
@@ -1402,8 +1450,8 @@
                 return (tmp.textContent || '').trim();
               })()
             : getTextWithoutRuby(td);
-          const hasSep = /[、。，,\n]/.test(jpText);
-          const maxLen = hasSep ? 1500 : 80;
+          const hasSep = /[、。，,\n\/／]/.test(jpText);
+          const maxLen = hasSep ? 2000 : 90;
           if (!jpText || !JP_CHAR_RE.test(jpText) || jpText.length > maxLen) continue;
 
           const single = !hasSep ? translateRaceTextWithAffixes(jpText, '', rh2Map) : '';
@@ -1414,22 +1462,10 @@
           }
 
           if (hasSep) {
-            const segs = jpText.split(/([、。，,\n]+)/);
-            let changed = false;
-            const mapped = segs.map((seg, idx) => {
-              if (idx % 2 === 1) return seg;
-              const core = seg.trim();
-              if (!core || !JP_CHAR_RE.test(core)) return seg;
-              const res = translateRaceTextWithAffixes(core, '', rh2Map);
-              if (res && res !== core) {
-                changed = true;
-                return res;
-              }
-              return seg;
-            });
-            if (changed) {
+            const out = translateRaceListText(jpText, rh2Map);
+            if (out.changed) {
               if (hasBr) {
-                const lines = mapped.join('').split('\n');
+                const lines = out.text.split('\n');
                 td.textContent = '';
                 lines.forEach((line, idx) => {
                   if (idx > 0) td.appendChild(document.createElement('br'));
@@ -1437,12 +1473,37 @@
                 });
                 if (!td.title) td.title = `原日文名：${jpText}`;
               } else {
-                applyRaceName(td, jpText, mapped.join(''), '');
+                applyRaceName(td, jpText, out.text, '');
               }
               td.dataset.hkjcDone = '1';
             }
           }
         }
+      }
+    }
+  }
+
+  function replaceStallionProgenyAndNotes(rh2Map) {
+    if (/\/rh2\.html$/i.test(location.pathname)) return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const tnodes = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      const p = node.parentElement;
+      if (!p) continue;
+      if (/^(SCRIPT|STYLE|RT|RP|TITLE|TEXTAREA)$/i.test(p.tagName)) continue;
+      if (p.closest('a[href], [data-hkjc-done="1"]')) continue;
+      if (isNavMenuElement(p)) continue;
+      const tbl = p.closest('table');
+      if (tbl) continue;
+      const val = node.nodeValue;
+      if (!val || val.length > 2000 || !JP_CHAR_RE.test(val) || !hasKatakana(val)) continue;
+      tnodes.push(node);
+    }
+    for (const tn of tnodes) {
+      const out = translateRaceListText(tn.nodeValue, rh2Map);
+      if (out.changed) {
+        tn.nodeValue = out.text;
       }
     }
   }
@@ -1597,6 +1658,7 @@
     replaceStandaloneRaceLinks(rh2Map, urlCache, pendingFetches);
     replaceUpdateHistoryRaces(rh2Map);
     replaceOverviewPlainRaceCells(rh2Map);
+    replaceStallionProgenyAndNotes(rh2Map);
 
     const tables = document.querySelectorAll('table');
     for (const table of tables) {
