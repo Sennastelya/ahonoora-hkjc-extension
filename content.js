@@ -545,7 +545,7 @@
   function normalizeCompactCell(td) {
     td.style.setProperty('white-space', 'nowrap', 'important');
     td.style.setProperty('width', 'auto', 'important');
-    td.querySelectorAll('a, ruby').forEach((el) => {
+    td.querySelectorAll('a, ruby, b, strong, font').forEach((el) => {
       el.style.setProperty('white-space', 'nowrap', 'important');
     });
   }
@@ -553,6 +553,7 @@
   function normalizeTableDateAndNames() {
     const tables = document.querySelectorAll('table');
     for (const table of tables) {
+      const isRecordTbl = isHorseRecordTable(table);
       let dateCols = [];
       let personCols = [];
       let compactCols = [];
@@ -571,7 +572,10 @@
           if (t.includes('騎手') || t.includes('調教師')) {
             rowPersonCols.push(idx);
           }
-          if (/^(着順|馬場|馬場状態|頭数|馬番|枠|枠番|人気|斤量|距離|コース|タイム|着差|格|グレード)$/.test(t)) {
+          if (
+            /^(競馬場|開催|開催場|着順|馬場|馬場状態|頭数|馬番|枠|枠番|枠順|人気|斤量|距離|コース|タイム|着差|格|グレード|動画)$/.test(t) ||
+            (isRecordTbl && /^(?:レース名?|競走名?|1着[（(]2着[）)]馬|2着馬|勝馬|勝ち馬)$/.test(t))
+          ) {
             rowCompactCols.push(idx);
           }
         });
@@ -581,6 +585,13 @@
           personCols = rowPersonCols;
           compactCols = rowCompactCols;
           table.style.setProperty('table-layout', 'auto', 'important');
+          if (isRecordTbl) {
+            table.style.setProperty('width', 'auto', 'important');
+            const outerTbl = table.parentElement && table.parentElement.closest('table');
+            if (outerTbl && outerTbl.rows.length === 1 && outerTbl.rows[0].cells.length === 1) {
+              outerTbl.style.setProperty('width', 'auto', 'important');
+            }
+          }
           rowDateCols.forEach((i) => row.cells[i]?.style.setProperty('white-space', 'nowrap', 'important'));
           rowPersonCols.forEach((i) => row.cells[i]?.style.setProperty('white-space', 'nowrap', 'important'));
           rowCompactCols.forEach((i) => row.cells[i]?.style.setProperty('white-space', 'nowrap', 'important'));
