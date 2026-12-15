@@ -3897,7 +3897,9 @@
   "ワールドオールスタージョッキーズ": "世界星級騎師大賽",
   "ワールドスーパージョッキーズシリーズ": "世界超級騎師大賽",
   "アジアマイルチャレンジ": "亞洲一哩挑戰賽",
-  "グローバルスプリントチャレンジ": "世界短途挑戰賽"
+  "グローバルスプリントチャレンジ": "世界短途挑戰賽",
+  "アベイドロンシャン": "隆尚教堂大賽",
+  "ロスマンズジュライ": "德班七月讓賽"
 };
   const FALLBACK_EN_RACE_BY_JP = {
   "ビホルダーマイルS": "Beholder Mile Stakes",
@@ -13913,7 +13915,20 @@
   "ミシガン1 1/8マイルH": "Michigan Mile and One-Eighth Handicap",
   "ミシガン1 1/16マイルH": "Michigan Mile and One-Sixteenth Handicap",
   "ミシガン1 1/8マイルS": "Michigan Mile and One-Eighth Stakes",
-  "マチアスマッハライン": "Grande Prêmio Matias Machline"
+  "マチアスマッハライン": "Grande Prêmio Matias Machline",
+  "スプリングクラシック": "Spring Classic (NZ)",
+  "セレクシオンデポトランカス": "Gran Premio Selección de Potrancas",
+  "ジャパン/NZインターナショナル": "Japan / New Zealand International Trophy",
+  "ジョアンセシリオフェラス": "Grande Prêmio João Cecílio Ferraz",
+  "ホーソーンジュベナイル": "Hawthorne Juvenile Handicap",
+  "ジョッキークラブプレート": "Jockey Club Plate",
+  "アルベルトソラリマグナスコ": "Clásico Alberto Solari Magnasco",
+  "アルベルトビアルインファンテ": "Clásico Alberto Vial Infante",
+  "ダブルイベント": "Double Event",
+  "タッツヒルノーヴィスハードル": "Tutshill Novice Hurdle",
+  "ニューポートノーヴィスハードル": "Newport Novice Hurdle",
+  "ストックトンノーヴィスハードル": "Stockton Novice Hurdle",
+  "プラントノーヴィシズハードル": "Plant Novices' Hurdle"
 };
   window.AHONOORA_HKJC_DATA = {
     JP_COURSES,

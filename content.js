@@ -407,6 +407,8 @@
         .replace(/([A-D]\d?)ニ/g, '$1丁');
       if (!hasKatakana(nar)) return nar;
     }
+    const ageAbMatch = hw.match(/^(\d+)歳アイ$/);
+    if (ageAbMatch) return `${ageAbMatch[1]}歲甲乙`;
     return '';
   }
 
@@ -1408,6 +1410,15 @@
 
   function translateRaceListText(raw, rh2Map) {
     if (!raw || !JP_CHAR_RE.test(raw)) return { changed: false, text: raw };
+    const trimmedRaw = raw.trim();
+    if (/[/／]/.test(trimmedRaw) && !/[、。，,\n]/.test(trimmedRaw)) {
+      const fullHit = translateRaceTextWithAffixes(trimmedRaw, '', rh2Map);
+      if (fullHit && fullHit !== trimmedRaw) {
+        const lead = raw.match(/^\s*/)[0];
+        const trail = raw.match(/\s*$/)[0];
+        return { changed: true, text: `${lead}${fullHit}${trail}` };
+      }
+    }
     let changed = false;
     const withParens = raw.replace(/([（(])([^（）()]+)([）)])/g, (full, open, inner, close) => {
       if (!JP_CHAR_RE.test(inner)) return full;
