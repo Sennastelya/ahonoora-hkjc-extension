@@ -355,7 +355,7 @@
     if (winCls) return `${winCls[1]}勝級`;
     const openNamed = hw.match(/^(.+?)オープン$/);
     if (openNamed && !hasKatakana(openNamed[1])) return `${openNamed[1]}公開賽`;
-    const clsMatch = hw.match(/^クラス(\d+)(?:([SHCT]|ステークス|ハンデキャップ|ハンデ|カップ|トロフィー))?$/i);
+    const clsMatch = hw.match(/^クラス(\d+)(?:([SHCT]|ステークス|ハンデキャップ|ハンデ|カップ|トロフィー|ハードル))?$/i);
     if (clsMatch) {
       const num = clsMatch[1];
       const suf = (clsMatch[2] || '').toUpperCase();
@@ -363,6 +363,7 @@
       if (suf === 'H' || suf === 'ハンデ' || suf === 'ハンデキャップ') return `Class ${num} Handicap`;
       if (suf === 'C' || suf === 'カップ') return `Class ${num} Cup`;
       if (suf === 'T' || suf === 'トロフィー') return `Class ${num} Trophy`;
+      if (suf === 'ハードル') return `Class ${num} Hurdle`;
       return `Class ${num}`;
     }
     if (/^メイドン(?:S|ステークス)?$/i.test(hw)) return 'Maiden Stakes';
@@ -371,9 +372,13 @@
     if (/^未勝利クレーミング$/i.test(hw)) return 'Maiden Claiming';
     if (/^未勝利ハードル$/i.test(hw)) return 'Maiden Hurdle';
     if (/^(?:ノーヴィス|ノビス)(?:S|ステークス)?$/i.test(hw)) return 'Novice Stakes';
+    if (/^(?:ノーヴィス|ノビス)プレート$/i.test(hw)) return 'Novice Plate';
+    if (/^(?:ノーヴィス|ノビス)ハードル(?:S|ステークス)?$/i.test(hw)) return 'Novice Hurdle';
+    if (/^クレーミングハードル$/i.test(hw)) return 'Claiming Hurdle';
     if (/^アローワンス(?:S|ステークス|競走)?$/i.test(hw)) return 'Allowance';
     if (/^クレーミング(?:S|ステークス|競走)?$/i.test(hw)) return 'Claiming';
-    if (/^ハンデ(?:キャップ)?(?:競走)?$/i.test(hw)) return 'Handicap';
+    if (/^ハンデ[ィ]?キャッ?プハードル$/i.test(hw)) return 'Handicap Hurdle';
+    if (/^ハンデ[ィ]?(?:キャッ?プ)?(?:般)?(?:競走)?$/i.test(hw)) return 'Handicap';
     if (/^ナーサリー(?:H|ハンデキャップ|ハンデ)?$/i.test(hw)) return 'Nursery Handicap';
     if (/^マッチレース$/i.test(hw)) return 'Match Race';
     if (/^ナショナルハント平地競走$/i.test(hw)) return 'National Hunt Flat Race';
@@ -1008,7 +1013,7 @@
     let core = trimmed;
     let suffix = '';
     const leadRe = /^(?:\d{4}年?\s*|(?:G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+)[・\s]+)/;
-    const trailRe = /(?:\s*[\(（](?:(?:米|英|仏|愛|独|伊|豪|加|新|南ア|香|日|亜|伯|智|秘|宇|SA|NZ|UAE)?\s*(?:G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+|L|PrH|NHF|障碍|障害|芝|ダート|ダ)|\d+回|\d+連覇|連覇|\d+勝)[\)）]|\s*(?:18|19|20)\d{2}年?|\s*['’]\d{2}|\s*\d+回|\s*\d+連覇|\s*連覇|\s*\d+勝|\s*\d+着|\s*×\d+|\s*優勝|\s*制覇|\s*など|\s*ほか|\s*他)$/;
+    const trailRe = /(?:\s*[\(（](?:(?:米|英|仏|愛|独|伊|豪|加|新|南ア|香|日|亜|伯|智|秘|宇|SA|NZ|UAE)?\s*(?:G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+|L|PrH|NHF|障碍|障害|芝|ダート|ダ)|\d+回|\d+連覇|連覇|\d+勝)[\)）]|\s*(?:18|19|20)\d{2}年?|\s*['’]\d{2}|\s*\d+回|\s*\d+連覇|\s*連覇|\s*\d+勝|\s*\d+着|\s*×\d+|\s*優勝|\s*制覇|\s*など|\s*ほか|\s*他|\s*等)$/;
     for (let i = 0; i < 4; i++) {
       const lm = core.match(leadRe);
       if (!lm) break;
@@ -1027,6 +1032,9 @@
       lookupHkjcByJp(core) ||
       lookupFallbackEnByJp(core) ||
       resolveGenericClassRaceName(core);
+    if (!resolved && core === 'エクリプス賞' && !/年度|最優秀|特別|功労|受賞/.test(trimmed) && !/\/(?:hyousyou|eclipse_a)/i.test(location.pathname)) {
+      resolved = '日蝕錦標';
+    }
     if (!resolved && enHint) {
       resolved = resolveFinalRaceName(core, enHint);
     }
@@ -1742,6 +1750,8 @@
           } else if (/^(?:ケニルワース|凱尼沃斯)$/.test(origCourse)) {
             if (rNorm === 'クイーンズプレート' || eNorm === 'queen s plate' || eNorm === 'queens plate') disambig = '女皇碟';
             else if (rNorm === 'キングスプレート' || eNorm === 'king s plate' || eNorm === 'kings plate') disambig = '國王碟';
+          } else if (/^(?:サンクルー|聖格盧|シャンティイ|シャンティ|尚蒂伊|メゾンラフィット|拉菲特廣場|邁松拉菲特|ドーヴィル|多維爾)$/.test(origCourse)) {
+            if (rNorm === 'エクリプス賞' || eNorm === 'prix eclipse') disambig = '日蝕錦標';
           }
           if (disambig) {
             applyRaceName(targetEl, rawJp, disambig, '');
