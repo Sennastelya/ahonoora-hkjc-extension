@@ -1161,8 +1161,35 @@
     return false;
   }
 
+  const NON_RACE_PROFILE_ROW_RE = /^(?:馬名|競走馬名|生年月日|生年|生産地|産地|生産者|生産牧場|性別|性|毛色|調教師|馬主|所有|競走成績|通算成績|戦績|獲得賞金|総賞金|父|母|母父|ファミリー|牝系|近親|備考|プロフィール|血統)$/;
+
+  function isPedigreeTable(table) {
+    if (!table || !table.querySelectorAll) return false;
+    const cells = table.querySelectorAll('td[rowspan], th[rowspan]');
+    for (const cell of cells) {
+      if (cell.rowSpan >= 4) return true;
+    }
+    return false;
+  }
+
+  function isHorseProfilePage() {
+    const tables = document.querySelectorAll('table');
+    for (const table of tables) {
+      if (isPedigreeTable(table)) return true;
+      for (let r = 0; r < Math.min(table.rows.length, 4); r++) {
+        const row = table.rows[r];
+        if (row && row.cells.length === 2) {
+          const lbl = getTextWithoutRuby(row.cells[0]).replace(/\s+/g, '');
+          if (lbl === '馬名' || lbl === '生年月日') return true;
+        }
+      }
+    }
+    return false;
+  }
+
   function replaceRacePageHeaderAndTitle(rh2Map) {
     if (/\/rh2\.html$/i.test(location.pathname)) return;
+    if (isHorseProfilePage()) return;
 
     const pageEnTitle = extractEnglishTitleFromRacePage(document);
     const pageHkjcFromEn = lookupHkjcByEn(pageEnTitle);
@@ -1279,7 +1306,12 @@
     const tr = td.parentElement;
     const table = td.closest('table');
     if (!tr || !table) return false;
+    if (isPedigreeTable(table)) return true;
     const colIdx = td.cellIndex;
+    if (tr.cells.length >= 2 && colIdx >= 1) {
+      const rowLabel = getTextWithoutRuby(tr.cells[0]).replace(/\s+/g, '');
+      if (NON_RACE_PROFILE_ROW_RE.test(rowLabel)) return true;
+    }
     const NON_RACE_HEADER_RE = /^(?:優勝馬|勝馬|勝ち馬|馬名|競走馬|1着馬|2着馬|3着馬|2着|3着|主な産駒|代表産駒|主な兄弟|主な勝馬|産駒|騎手|調教師|馬主|生産者|父|母|母父|生年|性|性別|毛色)$/;
     for (let r = 0; r < Math.min(table.rows.length, 4); r++) {
       const hRow = table.rows[r];
@@ -1411,6 +1443,7 @@
     for (const table of tables) {
       if (isNavMenuElement(table)) continue;
       if (isHorseRecordTable(table)) continue;
+      if (isPedigreeTable(table)) continue;
 
       const skipCols = new Set();
       for (let hr = 0; hr < Math.min(table.rows.length, 3); hr++) {
@@ -1427,6 +1460,10 @@
 
       for (let r = 0; r < table.rows.length; r++) {
         const row = table.rows[r];
+        if (row.cells.length >= 2) {
+          const rowLabel = getTextWithoutRuby(row.cells[0]).replace(/\s+/g, '');
+          if (NON_RACE_PROFILE_ROW_RE.test(rowLabel)) continue;
+        }
         for (let c = 0; c < row.cells.length; c++) {
           if (skipCols.has(c)) continue;
           const td = row.cells[c];
