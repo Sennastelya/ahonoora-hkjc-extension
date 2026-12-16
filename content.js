@@ -459,7 +459,9 @@
   }
 
   function isHorseRecordTable(table) {
-    const firstRow = table.rows && table.rows[0];
+    if (!table || !table.rows || table.rows.length < 2) return false;
+    if (table.querySelector('table')) return false;
+    const firstRow = table.rows[0];
     if (!firstRow) return false;
     const headerText = firstRow.textContent;
     return (
@@ -550,6 +552,37 @@
     });
   }
 
+  function ensureRecordTableStyle() {
+    if (document.getElementById('ahonoora-hkjc-record-style')) return;
+    const style = document.createElement('style');
+    style.id = 'ahonoora-hkjc-record-style';
+    style.textContent = [
+      'table[data-hkjc-record-table="1"] {',
+      '  border-spacing: 1px;',
+      '}',
+      'table[data-hkjc-record-table="1"] td,',
+      'table[data-hkjc-record-table="1"] th {',
+      '  padding: 2px 3px !important;',
+      '  height: 32px;',
+      '  line-height: 1.25;',
+      '  vertical-align: middle !important;',
+      '  box-sizing: border-box;',
+      '}',
+      'table[data-hkjc-record-table="1"] ruby {',
+      '  ruby-position: over;',
+      '  line-height: 1.2;',
+      '}',
+      'table[data-hkjc-record-table="1"] rt {',
+      '  font-size: 0.65em;',
+      '  line-height: 1.05;',
+      '}',
+      'table[data-hkjc-record-table="1"] img {',
+      '  vertical-align: middle;',
+      '}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(style);
+  }
+
   function normalizeTableDateAndNames() {
     const tables = document.querySelectorAll('table');
     for (const table of tables) {
@@ -586,6 +619,8 @@
           compactCols = rowCompactCols;
           table.style.setProperty('table-layout', 'auto', 'important');
           if (isRecordTbl) {
+            table.dataset.hkjcRecordTable = '1';
+            ensureRecordTableStyle();
             table.style.setProperty('width', 'auto', 'important');
             const outerTbl = table.parentElement && table.parentElement.closest('table');
             if (outerTbl && outerTbl.rows.length === 1 && outerTbl.rows[0].cells.length === 1) {
@@ -1870,14 +1905,17 @@
 
         if (origCourse) {
           const disambigFn = COURSE_DISAMBIG_RULES.get(origCourse);
-          if (disambigFn) {
-            const disambig = disambigFn(normalizeJpRaceKey(rawJp), normalizeEnRaceKey(curText), curText);
-            if (disambig) {
-              applyRaceName(targetEl, rawJp, disambig, '');
-              targetEl.dataset.hkjcDone = '1';
-              if (link) link.dataset.hkjcDone = '1';
-              continue;
-            }
+          let disambig = disambigFn
+            ? disambigFn(normalizeJpRaceKey(rawJp), normalizeEnRaceKey(curText), curText)
+            : '';
+          if (!disambig && isJpCourse && (normalizeJpRaceKey(rawJp) === 'ペガサスS' || normalizeEnRaceKey(curText) === 'pegasus stakes')) {
+            disambig = '飛馬錦標';
+          }
+          if (disambig) {
+            applyRaceName(targetEl, rawJp, disambig, '');
+            targetEl.dataset.hkjcDone = '1';
+            if (link) link.dataset.hkjcDone = '1';
+            continue;
           }
         }
 
