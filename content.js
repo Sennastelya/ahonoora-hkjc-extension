@@ -1748,18 +1748,9 @@
           if (!candidate || !JP_CHAR_RE.test(candidate)) continue;
 
           let translated = translateRaceTextWithAffixes(candidate, '', rh2Map);
-          if (!translated && candidate.includes('、')) {
-            const parts = candidate.split('、');
-            let changed = false;
-            const mapped = parts.map((p) => {
-              const res = translateRaceTextWithAffixes(p.trim(), '', rh2Map);
-              if (res) {
-                changed = true;
-                return res;
-              }
-              return p;
-            });
-            if (changed) translated = mapped.join('、');
+          if (!translated) {
+            const listOut = translateRaceListText(candidate, rh2Map);
+            if (listOut.changed) translated = listOut.text;
           }
 
           if (translated && translated !== candidate) {
