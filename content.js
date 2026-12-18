@@ -606,7 +606,7 @@
             rowPersonCols.push(idx);
           }
           if (
-            /^(競馬場|開催|開催場|着順|馬場|馬場状態|頭数|馬番|枠|枠番|枠順|人気|斤量|距離|コース|タイム|着差|格|グレード|動画)$/.test(t) ||
+            /^(競馬場|開催|開催場|着順|馬場|馬場状態|頭数|馬番|枠|枠番|枠順|人気|斤量|距離|コース|タイム|着差|格|グレード|性齢|動画)$/.test(t) ||
             (isRecordTbl && /^(?:レース名?|競走名?|1着[（(]2着[）)]馬|2着馬|勝馬|勝ち馬)$/.test(t))
           ) {
             rowCompactCols.push(idx);
@@ -1058,7 +1058,7 @@
     let core = trimmed;
     let suffix = '';
     const leadRe = /^(?:\d{4}年?\s*|(?:G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+)[・\s]+)/;
-    const trailRe = /(?:\s*[\(（](?:(?:米|英|仏|愛|独|伊|豪|加|新|南ア|香|日|亜|伯|智|秘|宇|SA|NZ|UAE)?\s*(?:G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+|L|PrH|NHF|障碍|障害|芝|ダート|ダ)|\d+回|\d+連覇|連覇|\d+勝)[\)）]|\s*(?:18|19|20)\d{2}年?|\s*['’]\d{2}|\s*\d+回|\s*\d+連覇|\s*連覇|\s*\d+勝|\s*\d+着|\s*×\d+|\s*優勝|\s*制覇|\s*など|\s*ほか|\s*他|\s*等)$/;
+    const trailRe = /(?:\s*[\(（](?:(?:米|英|仏|愛|独|伊|豪|加|新|南ア|香|日|亜|伯|智|秘|宇|SA|NZ|UAE)?\s*(?:G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+|L|PrH|NHF|障碍|障害|芝|ダート|ダ)|\d+回|\d+連覇|連覇|\d+勝|廃止|休止)[\)）]|\s*(?:18|19|20)\d{2}年?|\s*['’]\d{2}|\s*\d+回|\s*\d+連覇|\s*連覇|\s*\d+勝|\s*\d+着|\s*×\d+|\s*優勝|\s*制覇|\s*など|\s*ほか|\s*他|\s*等)$/;
     for (let i = 0; i < 4; i++) {
       const lm = core.match(leadRe);
       if (!lm) break;
@@ -1232,7 +1232,79 @@
     return false;
   }
 
-  function replaceRacePageHeaderAndTitle(rh2Map) {
+  function resolveCourseDisambig(origCourse, isJpCourse, rawJp, curText) {
+    if (!origCourse && !isJpCourse) return '';
+    const rNorm = normalizeJpRaceKey(rawJp);
+    const eNorm = normalizeEnRaceKey(curText || '');
+    if (origCourse) {
+      const disambigFn = COURSE_DISAMBIG_RULES.get(origCourse);
+      if (disambigFn) {
+        const hit = disambigFn(rNorm, eNorm, curText || '');
+        if (hit) return hit;
+      }
+    }
+    if (isJpCourse && (rNorm === 'ペガサスS' || eNorm === 'pegasus stakes')) {
+      return '飛馬錦標';
+    }
+    return '';
+  }
+
+  function detectPageCourseContext() {
+    if (/\/rh1\.html$/i.test(location.pathname)) {
+      return { pageCourse: '', isJpPage: true };
+    }
+    const tables = document.querySelectorAll('table');
+    for (const tbl of tables) {
+      if (isNavMenuElement(tbl) || tbl.rows.length > 3) continue;
+      const txt = getTextWithoutRuby(tbl);
+      if (!txt || txt.includes('着順')) continue;
+      for (const jpC of JP_COURSES) {
+        if (txt.includes(`${jpC}競馬場`) || new RegExp(`${jpC}\\d+R`).test(txt)) {
+          return { pageCourse: normalizeCourseKey(jpC), isJpPage: true };
+        }
+      }
+      for (const [jpCourse] of Object.entries({ ...HKJC_COURSE_MAP, ...FALLBACK_EN_COURSE_MAP })) {
+        if (jpCourse.length >= 2 && (txt.includes(`${jpCourse}競馬場`) || new RegExp(`${jpCourse}\\d+R`).test(txt))) {
+          return { pageCourse: normalizeCourseKey(jpCourse), isJpPage: false };
+        }
+      }
+      if (/本賞金.*万円/.test(txt)) {
+        return { pageCourse: '', isJpPage: true };
+      }
+    }
+    return { pageCourse: '', isJpPage: false };
+  }
+
+  function translateRaceWithPageContext(rawText, enHint, rh2Map, pageCtx) {
+    const base = translateRaceTextWithAffixes(rawText, enHint, rh2Map);
+    if (!pageCtx || (!pageCtx.pageCourse && !pageCtx.isJpPage)) return base;
+    const trimmed = (rawText || '').trim();
+    const trailM = trimmed.match(/(\s*[\(（](?:廃止|休止|\d+回|G[I123ⅠⅡⅢ]+|Jpn[I123ⅠⅡⅢ]+|L)[\)）]|\s*(?:18|19|20)\d{2}年?)$/);
+    const core = trailM ? trimmed.slice(0, trimmed.length - trailM[0].length).trim() : trimmed;
+    const disambig = resolveCourseDisambig(pageCtx.pageCourse, pageCtx.isJpPage, core, base || core);
+    if (disambig) {
+      const suffix = trailM ? trailM[0] : '';
+      const sepSuffix = suffix && /^\d{4}/.test(suffix.trim()) && !/^\s/.test(suffix) ? ` ${suffix}` : suffix;
+      return `${disambig}${sepSuffix}`.trim();
+    }
+    return base;
+  }
+
+  function stripDuplicatePrefixBeforeEl(el, translated) {
+    if (!el || !translated) return;
+    const prev = el.previousSibling;
+    if (!prev || prev.nodeType !== Node.TEXT_NODE || !prev.nodeValue) return;
+    const m = prev.nodeValue.match(/^(.*?)([^\s　]+)(\s*)$/);
+    if (!m) return;
+    const [, before, token] = m;
+    if (token.length < 2) return;
+    const tradToken = toTradJpKanji(token);
+    if (tradToken === translated || translated.startsWith(tradToken)) {
+      prev.nodeValue = before;
+    }
+  }
+
+  function replaceRacePageHeaderAndTitle(rh2Map, pageCtx) {
     if (/\/rh2\.html$/i.test(location.pathname)) return;
     if (isHorseProfilePage()) return;
 
@@ -1263,10 +1335,11 @@
       }
       const combined = leadText.replace(/\s+/g, '').trim();
       if (combined && JP_CHAR_RE.test(combined)) {
-        const translated = translateRaceTextWithAffixes(combined, pageEnTitle, rh2Map);
+        const translated = translateRaceWithPageContext(combined, pageEnTitle, rh2Map, pageCtx);
         if (translated && translated !== combined) {
           leadNodes.forEach((n) => n.remove());
           el.insertBefore(document.createTextNode(`${translated} `), el.firstChild);
+          stripDuplicatePrefixBeforeEl(el, translated);
           if (!el.title) el.title = `原日文名：${combined}`;
           el.dataset.hkjcDone = '1';
         }
@@ -1343,7 +1416,7 @@
     if (document.title) {
       const titleClean = document.title.trim();
       const translatedTitle =
-        translateRaceTextWithAffixes(titleClean, pageEnTitle, rh2Map) ||
+        translateRaceWithPageContext(titleClean, pageEnTitle, rh2Map, pageCtx) ||
         pageHkjcFromEn ||
         (hasKatakana(titleClean) ? pageEnTitle : '');
       if (translatedTitle && translatedTitle !== titleClean) {
@@ -1406,7 +1479,7 @@
     return true;
   }
 
-  function replaceStandaloneRaceLinks(rh2Map, urlCache, pendingFetches) {
+  function replaceStandaloneRaceLinks(rh2Map, urlCache, pendingFetches, pageCtx) {
     if (/\/rh2\.html$/i.test(location.pathname)) return;
 
     const links = document.querySelectorAll('a[href]');
@@ -1427,7 +1500,8 @@
         const racePart = backMatch[1].trim();
         const suffix = backMatch[2];
         const rh2En = rh2Map[racePart] || rh2Map[normalizeJpRaceKey(racePart)] || '';
-        const resolved = lookupHkjcByJp(racePart) || lookupFallbackEnByJp(racePart) || resolveFinalRaceName(racePart, rh2En);
+        const disambig = pageCtx ? resolveCourseDisambig(pageCtx.pageCourse, pageCtx.isJpPage, racePart, '') : '';
+        const resolved = disambig || lookupHkjcByJp(racePart) || lookupFallbackEnByJp(racePart) || resolveFinalRaceName(racePart, rh2En);
         if (resolved) {
           a.textContent = `${resolved}${suffix}`;
           a.dataset.hkjcDone = '1';
@@ -1440,7 +1514,7 @@
         continue;
       }
 
-      const directTranslated = translateRaceTextWithAffixes(jpText, '', rh2Map);
+      const directTranslated = translateRaceWithPageContext(jpText, '', rh2Map, pageCtx);
       if (directTranslated) {
         const target = resolveInlineTextTarget(a);
         applyRaceName(target, jpText, directTranslated, '');
@@ -1844,9 +1918,10 @@
     const rh2Map = await getRh2Dictionary();
     const urlCache = loadJson(CACHE_KEY_URL, {});
     const pendingFetches = new Map();
+    const pageCtx = detectPageCourseContext();
 
-    replaceRacePageHeaderAndTitle(rh2Map);
-    replaceStandaloneRaceLinks(rh2Map, urlCache, pendingFetches);
+    replaceRacePageHeaderAndTitle(rh2Map, pageCtx);
+    replaceStandaloneRaceLinks(rh2Map, urlCache, pendingFetches, pageCtx);
     replaceUpdateHistoryRaces(rh2Map);
     replaceOverviewPlainRaceCells(rh2Map);
     replaceStallionProgenyAndNotes(rh2Map);
@@ -1894,14 +1969,8 @@
         const curText = getTextWithoutRuby(targetEl);
         const rawJp = targetEl.dataset.origJp || (link && link.dataset.origJp) || curText;
 
-        if (origCourse) {
-          const disambigFn = COURSE_DISAMBIG_RULES.get(origCourse);
-          let disambig = disambigFn
-            ? disambigFn(normalizeJpRaceKey(rawJp), normalizeEnRaceKey(curText), curText)
-            : '';
-          if (!disambig && isJpCourse && (normalizeJpRaceKey(rawJp) === 'ペガサスS' || normalizeEnRaceKey(curText) === 'pegasus stakes')) {
-            disambig = '飛馬錦標';
-          }
+        if (origCourse || isJpCourse) {
+          const disambig = resolveCourseDisambig(origCourse, isJpCourse, rawJp, curText);
           if (disambig) {
             applyRaceName(targetEl, rawJp, disambig, '');
             targetEl.dataset.hkjcDone = '1';
