@@ -557,9 +557,8 @@
     const style = document.createElement('style');
     style.id = 'ahonoora-hkjc-typography-style';
     style.textContent = [
-      'body, table, td, th, a, p, div, span, li, input, button, b, strong, big, small, font, h1, h2, h3, h4 {',
-      '  font-weight: 400 !important;',
-      '  font-synthesis: none !important;',
+      'b, strong, th {',
+      '  font-weight: 500 !important;',
       '}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(style);
