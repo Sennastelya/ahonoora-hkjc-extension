@@ -13915,6 +13915,7 @@
   "ホウセント記念": "Hosento Kinen",
   "フジビュースタンドS": "Fuji View Stand Stakes",
   "新春ペガサスC": "Shinshun Pegasus Cup",
+  "ブールデシエール賞": "Prix de la Bourdaisière",
   "ヴァーテムフューチュリティＴ": "Vertem Futurity Trophy",
   "J&Bメット": "J&B Met",
   "J&Bメト": "J&B Met",
