@@ -598,7 +598,7 @@
         const rowCompactCols = [];
 
         Array.from(row.cells).forEach((cell, idx) => {
-          const t = getTextWithoutRuby(cell).replace(/\s+/g, '');
+          const t = getTextWithoutRuby(cell).replace(/[\s<>]+/g, '');
           if (/^(施行年|年月日|開催日|日付|月日)$/.test(t)) {
             rowDateCols.push(idx);
           }
@@ -687,7 +687,7 @@
         const row = table.rows[r];
         const rowCourseCols = [];
         Array.from(row.cells).forEach((cell, idx) => {
-          const t = getTextWithoutRuby(cell).replace(/\s+/g, '');
+          const t = getTextWithoutRuby(cell).replace(/[\s<>]+/g, '');
           if (t === '競馬場' || t === '開催' || t.includes('競馬場')) {
             rowCourseCols.push(idx);
           }
@@ -1936,7 +1936,7 @@
         let rowRaceCol = -1;
         let rowCourseCol = -1;
         Array.from(row.cells).forEach((cell, idx) => {
-          const t = getTextWithoutRuby(cell).replace(/\s+/g, '');
+          const t = getTextWithoutRuby(cell).replace(/[\s<>]+/g, '');
           if (
             rowRaceCol === -1 &&
             /^(?:レース名?|主なレース|競走名?|主な競走|歴代勝ち馬(?:一覧)?|重賞名?|重賞競走|大会名?|主な勝(?:ち)?鞍|勝利重賞|勝鞍)$/.test(t)
