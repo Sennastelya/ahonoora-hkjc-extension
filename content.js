@@ -1437,7 +1437,7 @@
       const rowLabel = getTextWithoutRuby(tr.cells[0]).replace(/\s+/g, '');
       if (NON_RACE_PROFILE_ROW_RE.test(rowLabel)) return true;
     }
-    const NON_RACE_HEADER_RE = /^(?:優勝馬|勝馬|勝ち馬|馬名|競走馬|1着馬|2着馬|3着馬|2着|3着|主な産駒|代表産駒|主な兄弟|主な勝馬|産駒|騎手|調教師|馬主|生産者|父|母|母父|生年|性|性別|毛色)$/;
+    const NON_RACE_HEADER_RE = /^(?:優勝馬|勝馬|勝ち馬|馬名|競走馬|1着[（(]2着[）)]馬|2着[（(]3着[）)]馬|1着馬|2着馬|3着馬|2着|3着|主な産駒|代表産駒|主な兄弟|主な勝馬|産駒|騎手|調教師|馬主|生産者|父|母|母父|生年|性|性別|毛色)$/;
     for (let r = 0; r < Math.min(table.rows.length, 4); r++) {
       const hRow = table.rows[r];
       if (!hRow || hRow === tr) continue;
