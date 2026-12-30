@@ -217,6 +217,7 @@
     if (s.indexOf('ジュ') !== -1) s = s.replace(JUVENILE_RE, 'ジュベナイル');
     if (s.indexOf('I') !== -1) s = s.replace(ASCII_ROMAN_RE, (m) => ASCII_ROMAN_MAP[m]);
     if (s.indexOf('世') !== -1) s = s.replace(ERA_RE, '$1');
+    if (s.indexOf('盃') !== -1) s = s.replace(/盃/g, '杯');
     return s;
   }
 
@@ -1339,10 +1340,11 @@
 
   function applyRaceName(targetEl, originalJp, finalName, enHint) {
     if (!finalName || !targetEl) return;
+    const displayName = finalName.indexOf('杯') !== -1 ? finalName.replace(/杯/g, '盃') : finalName;
     if (!targetEl.dataset.origJp) targetEl.dataset.origJp = originalJp;
-    if (targetEl.textContent !== finalName) targetEl.textContent = finalName;
+    if (targetEl.textContent !== displayName) targetEl.textContent = displayName;
     if (!targetEl.title) {
-      targetEl.title = enHint && enHint !== finalName
+      targetEl.title = enHint && enHint !== displayName
         ? `原日文名：${originalJp} / 英文：${enHint}`
         : `原日文名：${originalJp}`;
     }
