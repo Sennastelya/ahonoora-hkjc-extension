@@ -662,8 +662,13 @@
     add(['レパーズタウン', '李奧帕'], (rNorm, eNorm, curText) =>
       (rNorm === 'チャンピオンS' || curText === '英國冠軍錦標') ? '愛爾蘭冠軍錦標' : ''
     );
-    add(['カラ', '卻拉'], (rNorm, eNorm, curText) =>
-      (rNorm === 'インターナショナルS' || curText === '國際錦標') ? '愛爾蘭國際錦標' : ''
+    add(['カラ', '卻拉'], (rNorm, eNorm, curText) => {
+      if (rNorm === 'インターナショナルS' || curText === '國際錦標') return '愛爾蘭國際錦標';
+      if (rNorm === 'サフアイヤS' || rNorm === 'サフアイアS') return '青玉錦標';
+      return '';
+    });
+    add(['サンイシドロ', '聖伊西德羅'], (rNorm) =>
+      (rNorm === 'アルゼンチンJCC' || rNorm === 'アルゼンチンジョッキークラブC') ? 'Gran Premio Jockey Club (Argentina)' : ''
     );
     add(['グッドウッド', '古活'], (rNorm, eNorm, curText) =>
       (rNorm === 'スチュワーズC' || curText === '董事盃') ? '董事盃（英）' : ''
@@ -1619,6 +1624,12 @@
     }
     if (isJpCourse && (rNorm === 'ペガサスS' || eNorm === 'pegasus stakes')) {
       return '飛馬錦標';
+    }
+    if (isJpCourse && (rNorm === 'サフアイヤS' || rNorm === 'サフアイアS')) {
+      return '藍寶石錦標';
+    }
+    if (isJpCourse && (rNorm === 'アルゼンチンJCC' || rNorm === 'アルゼンチンジョッキークラブC')) {
+      return '阿根廷賽馬會盃';
     }
     return '';
   }
