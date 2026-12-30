@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import concurrent.futures
 import json
 import os
@@ -11,9 +12,9 @@ from collections import Counter, defaultdict
 from urllib.parse import urljoin, urlparse
 
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, FeatureNotFound
 
-BASE_DIR = "/Users/a1234/.gemini/tasks/c_ed3623a8d2f2dd4f/workspace/ahonoora-hkjc-extension"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_URL = "https://ahonoora.com/"
 JPN_INDEX_URL = "https://ahonoora.com/jpn_index.txt"
 INTL_INDEX_URL = "https://ahonoora.com/intl_index.txt"
@@ -21,6 +22,12 @@ INTL_INDEX_URL = "https://ahonoora.com/intl_index.txt"
 MAX_WORKERS = 24
 REQUEST_TIMEOUT = 15
 RETRIES = 2
+
+try:
+    BeautifulSoup("", "lxml")
+    BS_PARSER = "lxml"
+except FeatureNotFound:
+    BS_PARSER = "html.parser"
 
 KATAKANA_TOKEN_RE = re.compile(
     r"(?:[\u30A1-\u30FA\u30FC-\u30FF\uFF66-\uFF9F]+(?:[・･ー－―‐\s]*[\u30A1-\u30FA\u30FC-\u30FF\uFF66-\uFF9F]+)*)"
@@ -108,7 +115,7 @@ def load_known_katakana_keys(base_dir: str):
     for fn in sorted(os.listdir(base_dir)):
         if not (fn.endswith(".js") or fn.endswith(".json")):
             continue
-        if fn in ("katakana_detail.json",):
+        if (fn.startswith("katakana_") and fn.endswith(".json")) or fn == "manifest.json":
             continue
         fp = os.path.join(base_dir, fn)
         if not os.path.isfile(fp):
@@ -288,7 +295,7 @@ def get_direct_rows(table):
 
 def extract_uncovered_katakana_from_page(html: str, url: str, exact_set, norm_set, fuzzy_set):
     """Extract uncovered katakana from race records, profile main wins, siblings, and progeny tables."""
-    soup = BeautifulSoup(html, "lxml")
+    soup = BeautifulSoup(html, BS_PARSER)
     subpages = extract_subpage_links(soup, url)
 
     for tag in soup.find_all(["script", "style", "rt", "rp"]):
@@ -342,9 +349,19 @@ def extract_uncovered_katakana_from_page(html: str, url: str, exact_set, norm_se
 
 
 def main():
+    parser = argparse.ArgumentParser(
+        description="Scan ahonoora.com horse pages (born <= 2000) for uncovered katakana race/course names."
+    )
+    parser.add_argument("--base-dir", default=BASE_DIR, help="Extension project directory (default: script directory)")
+    parser.add_argument("--workers", type=int, default=MAX_WORKERS, help=f"Concurrent threads (default: {MAX_WORKERS})")
+    args = parser.parse_args()
+
+    base_dir = os.path.abspath(args.base_dir)
+    max_workers = max(1, args.workers)
+
     t0 = time.time()
-    print("[1/4] Loading known katakana keys from extension directory...", flush=True)
-    exact_set, norm_set, fuzzy_set = load_known_katakana_keys(BASE_DIR)
+    print(f"[1/4] Loading known katakana keys from {base_dir} ...", flush=True)
+    exact_set, norm_set, fuzzy_set = load_known_katakana_keys(base_dir)
     print(f"      Loaded {len(exact_set)} exact / {len(norm_set)} norm / {len(fuzzy_set)} fuzzy keys.", flush=True)
 
     print("[2/4] Fetching jpn_index.txt & intl_index.txt (born <= 2000)...", flush=True)
@@ -368,8 +385,8 @@ def main():
             return [], []
         return extract_uncovered_katakana_from_page(html, url, exact_set, norm_set, fuzzy_set)
 
-    print(f"[3/4] Crawling with {MAX_WORKERS} threads (main pages + linked subpages)...", flush=True)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+    print(f"[3/4] Crawling with {max_workers} threads (main pages + linked subpages)...", flush=True)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as ex:
         futures = {ex.submit(process_url, u): u for u in to_visit}
         wave2 = []
         for fut in concurrent.futures.as_completed(futures):
@@ -418,12 +435,12 @@ def main():
     print("[4/4] Writing katakana_todo.txt and katakana_detail.json ...", flush=True)
     sorted_items = counts.most_common()
 
-    todo_path = os.path.join(BASE_DIR, "katakana_todo.txt")
+    todo_path = os.path.join(base_dir, "katakana_todo.txt")
     with open(todo_path, "w", encoding="utf-8") as f:
         for tok, cnt in sorted_items:
             f.write(f"{cnt}\t{tok}\n")
 
-    detail_path = os.path.join(BASE_DIR, "katakana_detail.json")
+    detail_path = os.path.join(base_dir, "katakana_detail.json")
     ordered_detail = {tok: details[tok] for tok, _ in sorted_items}
     with open(detail_path, "w", encoding="utf-8") as f:
         json.dump(ordered_detail, f, ensure_ascii=False, indent=2)

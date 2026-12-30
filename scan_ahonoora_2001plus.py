@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import concurrent.futures
 import json
 import os
@@ -34,9 +35,19 @@ def parse_index_urls_from_2001():
 
 
 def main():
+    parser = argparse.ArgumentParser(
+        description="Scan ahonoora.com horse pages (born >= 2001) for uncovered katakana race/course names."
+    )
+    parser.add_argument("--base-dir", default=BASE_DIR, help="Extension project directory (default: script directory)")
+    parser.add_argument("--workers", type=int, default=base.MAX_WORKERS, help=f"Concurrent threads (default: {base.MAX_WORKERS})")
+    args = parser.parse_args()
+
+    base_dir = os.path.abspath(args.base_dir)
+    max_workers = max(1, args.workers)
+
     t0 = time.time()
-    print("[1/4] Loading known katakana keys from extension directory...", flush=True)
-    exact_set, norm_set, fuzzy_set = base.load_known_katakana_keys(BASE_DIR)
+    print(f"[1/4] Loading known katakana keys from {base_dir} ...", flush=True)
+    exact_set, norm_set, fuzzy_set = base.load_known_katakana_keys(base_dir)
     print(f"      Loaded {len(exact_set)} exact / {len(norm_set)} norm / {len(fuzzy_set)} fuzzy keys.", flush=True)
 
     print("[2/4] Fetching jpn_index.txt & intl_index.txt (born >= 2001)...", flush=True)
@@ -60,8 +71,8 @@ def main():
             return [], []
         return base.extract_uncovered_katakana_from_page(html, url, exact_set, norm_set, fuzzy_set)
 
-    print(f"[3/4] Crawling with {base.MAX_WORKERS} threads (main pages + linked subpages)...", flush=True)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=base.MAX_WORKERS) as ex:
+    print(f"[3/4] Crawling with {max_workers} threads (main pages + linked subpages)...", flush=True)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as ex:
         futures = {ex.submit(process_url, u): u for u in to_visit}
         wave2 = []
         for fut in concurrent.futures.as_completed(futures):
@@ -110,12 +121,12 @@ def main():
     print("[4/4] Writing katakana_todo_2001plus.txt and katakana_detail_2001plus.json ...", flush=True)
     sorted_items = counts.most_common()
 
-    todo_path = os.path.join(BASE_DIR, "katakana_todo_2001plus.txt")
+    todo_path = os.path.join(base_dir, "katakana_todo_2001plus.txt")
     with open(todo_path, "w", encoding="utf-8") as f:
         for tok, cnt in sorted_items:
             f.write(f"{cnt}\t{tok}\n")
 
-    detail_path = os.path.join(BASE_DIR, "katakana_detail_2001plus.json")
+    detail_path = os.path.join(base_dir, "katakana_detail_2001plus.json")
     ordered_detail = {tok: details[tok] for tok, _ in sorted_items}
     with open(detail_path, "w", encoding="utf-8") as f:
         json.dump(ordered_detail, f, ensure_ascii=False, indent=2)

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import concurrent.futures
 import json
 import os
@@ -10,9 +11,9 @@ from collections import Counter, defaultdict
 from urllib.parse import urljoin
 
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, FeatureNotFound
 
-BASE_DIR = "/Users/a1234/Documents/ahonoora-hkjc-extension"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_URL = "https://ahonoora.com/"
 JPN_INDEX_URL = "https://ahonoora.com/jpn_index.txt"
 INTL_INDEX_URL = "https://ahonoora.com/intl_index.txt"
@@ -20,6 +21,12 @@ INTL_INDEX_URL = "https://ahonoora.com/intl_index.txt"
 MAX_WORKERS = 32
 REQUEST_TIMEOUT = 15
 RETRIES = 2
+
+try:
+    BeautifulSoup("", "lxml")
+    BS_PARSER = "lxml"
+except FeatureNotFound:
+    BS_PARSER = "html.parser"
 
 PURE_KANA_CHAR_RE = re.compile(r"[\u30A1-\u30FA\u30FD-\u30FF\uFF66-\uFF9F]")
 
@@ -262,7 +269,7 @@ def get_direct_rows(table):
 
 
 def extract_from_page(html: str, url: str, exact_set, norm_set, fuzzy_set):
-    soup = BeautifulSoup(html, "lxml")
+    soup = BeautifulSoup(html, BS_PARSER)
     for tag in soup.find_all(["script", "style", "rt", "rp"]):
         tag.decompose()
     hits = []
@@ -301,9 +308,19 @@ def extract_from_page(html: str, url: str, exact_set, norm_set, fuzzy_set):
 
 
 def main():
+    parser = argparse.ArgumentParser(
+        description="Strict scan of all ahonoora.com horse pages against hkjc_data.js."
+    )
+    parser.add_argument("--base-dir", default=BASE_DIR, help="Extension project directory (default: script directory)")
+    parser.add_argument("--workers", type=int, default=MAX_WORKERS, help=f"Concurrent threads (default: {MAX_WORKERS})")
+    args = parser.parse_args()
+
+    base_dir = os.path.abspath(args.base_dir)
+    max_workers = max(1, args.workers)
+
     t0 = time.time()
-    print("[1/3] Loading strict keys from hkjc_data.js...", flush=True)
-    exact_set, norm_set, fuzzy_set = load_strict_known_keys(BASE_DIR)
+    print(f"[1/3] Loading strict keys from {os.path.join(base_dir, 'hkjc_data.js')} ...", flush=True)
+    exact_set, norm_set, fuzzy_set = load_strict_known_keys(base_dir)
     print(f"      Loaded {len(exact_set)} exact / {len(norm_set)} norm / {len(fuzzy_set)} fuzzy keys.", flush=True)
 
     print("[2/3] Fetching all horse URLs...", flush=True)
@@ -321,8 +338,8 @@ def main():
             return []
         return extract_from_page(html, u, exact_set, norm_set, fuzzy_set)
 
-    print(f"[3/3] Strict scanning {len(urls)} pages with {MAX_WORKERS} threads...", flush=True)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+    print(f"[3/3] Strict scanning {len(urls)} pages with {max_workers} threads...", flush=True)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as ex:
         for hits in ex.map(worker, urls):
             with lock:
                 done += 1
@@ -338,10 +355,10 @@ def main():
                     print(f"      Progress: {done}/{len(urls)}, unique uncovered: {len(counts)} ({time.time()-t0:.1f}s)", flush=True)
 
     sorted_items = counts.most_common()
-    with open(os.path.join(BASE_DIR, "katakana_strict_todo.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(base_dir, "katakana_strict_todo.txt"), "w", encoding="utf-8") as f:
         for tok, cnt in sorted_items:
             f.write(f"{cnt}\t{tok}\n")
-    with open(os.path.join(BASE_DIR, "katakana_strict_detail.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(base_dir, "katakana_strict_detail.json"), "w", encoding="utf-8") as f:
         json.dump({tok: details[tok] for tok, _ in sorted_items}, f, ensure_ascii=False, indent=2)
 
     print(f"DONE in {time.time()-t0:.1f}s! Unique uncovered: {len(sorted_items)}", flush=True)
