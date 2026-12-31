@@ -4033,6 +4033,7 @@
   "ピーターパンS": "Peter Pan Stakes",
   "ドゥワイヤーS": "Dwyer Stakes",
   "ガゼルS": "Gazelle Stakes",
+  "ガゼルH": "Gazelle Handicap",
   "ブラックアイドスーザンS": "Black-Eyed Susan Stakes",
   "フェアグラウンズオークス": "Fair Grounds Oaks",
   "サンタアニタオークス": "Santa Anita Oaks",
@@ -14009,7 +14010,8 @@
   "レガシーC": "Legacy Cup",
   "メーカーズ46マイルS": "Maker's 46 Mile Stakes",
   "メーカーズ46マイル": "Maker's 46 Mile",
-  "ボーンクラッシャーNZS": "Bonecrusher New Zealand Stakes"
+  "ボーンクラッシャーNZS": "Bonecrusher New Zealand Stakes",
+  "メイトロンH": "Matron Handicap"
 };
   window.AHONOORA_HKJC_DATA = {
     JP_COURSES,
