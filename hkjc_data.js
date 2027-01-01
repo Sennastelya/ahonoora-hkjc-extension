@@ -3301,6 +3301,7 @@
   "ブラジルオークス": "巴西橡樹大賽",
   "テレグラフS": "電報錦標",
   "テレグラフH": "電報錦標",
+  "テレグラフ": "電報錦標",
   "SAギニー": "南非堅尼",
   "ARCレイルウェイS": "火車路錦標",
   "兵庫チャンピオンシップ": "兵庫冠軍錦標",
@@ -14011,7 +14012,19 @@
   "メーカーズ46マイルS": "Maker's 46 Mile Stakes",
   "メーカーズ46マイル": "Maker's 46 Mile",
   "ボーンクラッシャーNZS": "Bonecrusher New Zealand Stakes",
-  "メイトロンH": "Matron Handicap"
+  "メイトロンH": "Matron Handicap",
+  "ゴフスミリオンスプリント": "Goffs Million Sprint",
+  "アルルワイスC": "Al Ruwais Cup",
+  "ウンムアルホールC": "Umm Al Houl Cup",
+  "エンドオブシーズンC": "End of Season Cup",
+  "カタールゴールドT": "Qatar Gold Trophy",
+  "コールアルアダイドC": "Khor Al Adaid Cup",
+  "バルザンC": "Barzan Cup",
+  "ムハンマドビンハリファアルサーニーT": "Sheikh Mohammed Bin Khalifa Al Thani Trophy",
+  "ムハンマドビンハリーファアルサーニーT": "Sheikh Mohammed Bin Khalifa Al Thani Trophy",
+  "ロイヤリティC": "Loyalty Cup",
+  "皇太子殿下T": "Heir Apparent Trophy",
+  "ステークス競走": "Stakes Race"
 };
   window.AHONOORA_HKJC_DATA = {
     JP_COURSES,
