@@ -14024,7 +14024,8 @@
   "ムハンマドビンハリーファアルサーニーT": "Sheikh Mohammed Bin Khalifa Al Thani Trophy",
   "ロイヤリティC": "Loyalty Cup",
   "皇太子殿下T": "Heir Apparent Trophy",
-  "ステークス競走": "Stakes Race"
+  "ステークス競走": "Stakes Race",
+  "カルロポルタ賞": "Premio Carlo Porta"
 };
   window.AHONOORA_HKJC_DATA = {
     JP_COURSES,

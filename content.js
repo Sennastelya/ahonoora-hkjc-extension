@@ -1074,6 +1074,102 @@
     return '';
   }
 
+  const MARGIN_MAP = {
+    'アタマ': '頭差',
+    'クビ': '頸差',
+    'ハナ': '鼻差'
+  };
+
+  const SEX_HEADER_RE = /^(?:性齢|性別|性)$/;
+  const GELDING_VAL_RE = /^セン(\d*)$/;
+
+  function replaceMarginsAndSex() {
+    for (let t = 0; t < ALL_TABLES.length; t++) {
+      const table = ALL_TABLES[t];
+      if (navTables.has(table) || pedigreeTables.has(table)) continue;
+      const rows = table.rows;
+      let marginCols = [];
+      let sexCols = [];
+
+      for (let r = 0; r < rows.length; r++) {
+        const row = rows[r];
+        const cells = row.cells;
+
+        // 2-column horse profile row: 性別 | セン
+        if (cells.length === 2) {
+          const lbl = getTextWithoutRuby(cells[0]).replace(WS_RE, '');
+          if (lbl === '性別' || lbl === '性') {
+            const valTd = cells[1];
+            const valTxt = toHalfWidth(getTextWithoutRuby(valTd)).replace(WS_RE, '');
+            const gm = valTxt.match(GELDING_VAL_RE);
+            if (gm) {
+              const target = resolveInlineTextTarget(valTd);
+              target.textContent = `骟${gm[1]}`;
+              if (!target.title) target.title = `原日文：${valTxt}`;
+            }
+            continue;
+          }
+        }
+
+        const maybeHeader =
+          r === 0 ||
+          (cells[0] && (cells[0].tagName === 'TH' || row.bgColor === 'silver' || row.getAttribute('bgcolor') === 'silver')) ||
+          (marginCols.length === 0 && sexCols.length === 0);
+
+        if (maybeHeader) {
+          const rowMarginCols = [];
+          const rowSexCols = [];
+          let col = 0;
+          for (let idx = 0; idx < cells.length; idx++) {
+            const cell = cells[idx];
+            const cs = cell.colSpan || 1;
+            if (cs === 1) {
+              const raw = getTextWithoutRuby(cell);
+              if (raw && raw.length <= 12) {
+                const tClean = raw.replace(/[\s<>]+/g, '');
+                if (tClean.indexOf('着差') !== -1) rowMarginCols.push(col);
+                if (SEX_HEADER_RE.test(tClean)) rowSexCols.push(col);
+              }
+            }
+            col += cs;
+          }
+          if (rowMarginCols.length > 0 || rowSexCols.length > 0) {
+            if (rowMarginCols.length > 0) marginCols = rowMarginCols;
+            if (rowSexCols.length > 0) sexCols = rowSexCols;
+            continue;
+          }
+        }
+
+        if (marginCols.length === 0 && sexCols.length === 0) continue;
+
+        for (let i = 0; i < marginCols.length; i++) {
+          const td = cells[marginCols[i]];
+          if (!td || td.colSpan > 1) continue;
+          const txt = getTextWithoutRuby(td);
+          const mapped = MARGIN_MAP[txt];
+          if (mapped) {
+            const target = resolveInlineTextTarget(td);
+            target.textContent = mapped;
+            if (!target.title) target.title = `原日文着差：${txt}`;
+          }
+        }
+
+        for (let i = 0; i < sexCols.length; i++) {
+          const td = cells[sexCols[i]];
+          if (!td || td.colSpan > 1) continue;
+          const rawTxt = getTextWithoutRuby(td);
+          const normTxt = toHalfWidth(rawTxt).replace(WS_RE, '');
+          const gm = normTxt.match(GELDING_VAL_RE);
+          if (gm) {
+            const target = resolveInlineTextTarget(td);
+            target.textContent = `骟${gm[1]}`;
+            if (!target.title) target.title = `原日文：${rawTxt}`;
+          }
+        }
+      }
+    }
+  }
+
   function replaceRacecourses() {
     for (let t = 0; t < ALL_TABLES.length; t++) {
       const table = ALL_TABLES[t];
@@ -1784,20 +1880,47 @@
         }
       }
 
-      if (hasKatakana(trimmed) && (/\d{4}\/\d{1,2}\/\d{1,2}|R\s/.test(trimmed))) {
-        if (!courseEntries) {
-          courseEntries = Object.entries({ ...FALLBACK_EN_COURSE_MAP, ...HKJC_COURSE_MAP })
-            .filter(([k]) => k.length >= 2 && k !== 'ダービー')
-            .sort((a, b) => b[0].length - a[0].length);
-        }
-        let updated = tn.nodeValue;
-        for (let j = 0; j < courseEntries.length; j++) {
-          const [jpCourse, mappedCourse] = courseEntries[j];
-          if (updated.indexOf(jpCourse) !== -1) {
-            updated = updated.split(jpCourse).join(mappedCourse);
+      if (hasKatakana(trimmed)) {
+        const box = tn.parentElement && tn.parentElement.closest('td, p, div, center, h1, h2, h3');
+        const boxText = box ? box.textContent : trimmed;
+        const isCourseContext =
+          boxText.indexOf('競馬場') !== -1 ||
+          /\d{4}[./]\s*\d{1,2}[./]\s*\d{1,2}|R\s|ダート|ハロン/.test(boxText);
+
+        if (isCourseContext) {
+          // Case 1: "<ruby>デルマー<rt>Del Mar</rt></ruby>競馬場" (when another extension wraps course in <ruby>)
+          if (tn.parentElement && tn.parentElement.tagName === 'RUBY') {
+            const ruby = tn.parentElement;
+            const mappedRuby = resolveCourseName(null, trimmed);
+            if (mappedRuby && mappedRuby !== trimmed) {
+              ruby.replaceWith(document.createTextNode(mappedRuby));
+              continue;
+            }
           }
+
+          // Case 2: "<katakana>競馬場" (e.g. "米・サンタアニタパーク競馬場", "デルマー競馬場")
+          let updated = tn.nodeValue.replace(/([・･]?)([\u30A1-\u30FA\u30FC・･]+)競馬場/g, (full, leadDot, kana) => {
+            const mapped = resolveCourseName(null, kana);
+            return mapped ? `${leadDot}${mapped}競馬場` : full;
+          });
+
+          // Case 3: Date/race-number header lines with course names not followed by 競馬場
+          if (updated === tn.nodeValue && /\d{4}[./]\s*\d{1,2}[./]\s*\d{1,2}|R\s/.test(trimmed)) {
+            if (!courseEntries) {
+              courseEntries = Object.entries({ ...FALLBACK_EN_COURSE_MAP, ...HKJC_COURSE_MAP })
+                .filter(([k]) => k.length >= 2 && k !== 'ダービー')
+                .sort((a, b) => b[0].length - a[0].length);
+            }
+            for (let j = 0; j < courseEntries.length; j++) {
+              const [jpCourse, mappedCourse] = courseEntries[j];
+              if (updated.indexOf(jpCourse) !== -1) {
+                updated = updated.split(jpCourse).join(mappedCourse);
+              }
+            }
+          }
+
+          if (updated !== tn.nodeValue) tn.nodeValue = updated;
         }
-        if (updated !== tn.nodeValue) tn.nodeValue = updated;
       }
     }
 
@@ -2005,17 +2128,30 @@
       if (table.rows.length <= 3 && table.querySelector('big, center')) continue;
 
       const skipCols = new Set();
+      const raceCols = new Set();
       const maxHr = Math.min(table.rows.length, 3);
       for (let hr = 0; hr < maxHr; hr++) {
         const hRow = table.rows[hr];
         if (!hRow) continue;
+        // Only treat rows after row 0 as header rows if they look like actual headers (TH / silver bg)
+        if (hr > 0) {
+          const firstCell = hRow.cells[0];
+          const isHeaderRow =
+            (firstCell && firstCell.tagName === 'TH') ||
+            hRow.bgColor === 'silver' ||
+            hRow.getAttribute('bgcolor') === 'silver';
+          if (!isHeaderRow) break;
+        }
         let col = 0;
         for (let idx = 0; idx < hRow.cells.length; idx++) {
           const cell = hRow.cells[idx];
           const cs = cell.colSpan || 1;
           if (cs === 1) {
             const hText = getTextWithoutRuby(cell).replace(WS_RE, '');
-            if (SKIP_OVERVIEW_HEADER_RE.test(hText) && !RACE_HEADER_RE.test(hText)) {
+            if (RACE_HEADER_RE.test(hText)) {
+              raceCols.add(col);
+              skipCols.delete(col);
+            } else if (!raceCols.has(col) && SKIP_OVERVIEW_HEADER_RE.test(hText)) {
               skipCols.add(col);
             }
           }
@@ -2340,6 +2476,14 @@
           if (link) link.dataset.hkjcDone = '1';
           continue;
         }
+        // Handle trailing/leading affixes such as "2着", "3着", "2回", "(GI)" in race/win-summary columns
+        const affixed = translateRaceTextWithAffixes(jpText, '', rh2Map, true);
+        if (affixed && affixed !== jpText) {
+          applyRaceName(targetEl, jpText, affixed, '');
+          targetEl.dataset.hkjcDone = '1';
+          if (link) link.dataset.hkjcDone = '1';
+          continue;
+        }
 
         if (isJpCourse) continue;
 
@@ -2506,5 +2650,6 @@
   highlightThirdPlace();
   normalizeTableDateAndNames();
   replaceRacecourses();
+  replaceMarginsAndSex();
   replaceAllRaces();
 })();
